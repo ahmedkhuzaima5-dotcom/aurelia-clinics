@@ -1,18 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, MessageCircle, Send, X } from 'lucide-react';
+import { Send, X } from 'lucide-react';
 import type { WingId } from '@/features/clinic-wings/types/clinic.types';
-import { WINGS } from '@/features/clinic-wings/data/clinicData';
 import {
   createGreetingMessage,
   createUserMessage,
   generateConciergeReply,
   hasFixedReply,
   WING_QUICK_PROMPTS,
+  type ChatLang,
+  type ConciergeAction,
   type ConciergeMessage,
 } from '../logic/concierge.logic';
 import { askAssistant } from '../logic/assistantApi';
-import { SPRING_SHEET } from '@/lib/motion';
+import { CHAT_COPY, firstChatLang, loadUrduFont, rememberChatLang } from '../logic/chatLanguage';
+import { AssistantMark } from './AssistantMark';
+import { AssistantAvatar, MessageBubble } from './MessageBubble';
+import { SPRING_SHEET, SPRING_TACTILE, TRANSITION_WING } from '@/lib/motion';
+
+/** A fixed reply is ready at once; this short pause lets the visitor see their own message land first. */
+const FIXED_REPLY_MS = 650;
+const LANGS: readonly (readonly [ChatLang, string, string])[] = [
+  ['en', 'EN', 'English'],
+  ['urdu', 'اردو', 'اردو'],
+];
 
 interface AiConciergeWidgetProps {
   readonly activeWing: WingId;
@@ -29,19 +40,32 @@ export function AiConciergeWidget({
   onTriggerBooking,
   onTriggerEstimator,
 }: AiConciergeWidgetProps) {
+  const [lang, setLang] = useState<ChatLang>(firstChatLang);
   const [messages, setMessages] = useState<readonly ConciergeMessage[]>(() => [
-    createGreetingMessage(activeWing),
+    createGreetingMessage(activeWing, lang),
   ]);
   const [draft, setDraft] = useState<string>('');
   const [thinking, setThinking] = useState<boolean>(false);
+  const [sentCount, setSentCount] = useState<number>(0);
+  const [firstFresh, setFirstFresh] = useState<number>(Infinity);
   const endRef = useRef<HTMLDivElement>(null);
+  const copy = CHAT_COPY[lang];
+  const urdu = lang === 'urdu';
+  const font = urdu ? 'font-urdu' : '';
 
-  // Refresh greeting smoothly when wing switches if conversation hasn't started
+  // A conversation that has not started yet follows the department and the language.
   useEffect(() => {
-    setMessages((prev) =>
-      prev.length <= 1 ? [createGreetingMessage(activeWing)] : prev,
-    );
-  }, [activeWing]);
+    setMessages((prev) => (prev.length <= 1 ? [createGreetingMessage(activeWing, lang)] : prev));
+  }, [activeWing, lang]);
+
+  useEffect(() => {
+    if (open && urdu) loadUrduFont();
+  }, [open, urdu]);
+
+  // What was already said does not move in again when the chat is opened a second time.
+  useEffect(() => {
+    if (!open) setFirstFresh(Infinity);
+  }, [open]);
 
   useEffect(() => {
     if (open) {
@@ -49,22 +73,35 @@ export function AiConciergeWidget({
     }
   }, [messages, open, thinking]);
 
+  const pickLang = (next: ChatLang) => {
+    if (next === lang) return;
+    setLang(next);
+    rememberChatLang(next);
+    setFirstFresh(messages.length <= 1 ? 0 : Infinity);
+  };
+
   const sendMessage = async (text: string) => {
     const clean = text.trim().slice(0, 400);
     if (!clean || thinking) return;
     const lastTopic = messages.filter((m) => m.sender === 'assistant').at(-1)?.topic;
     const asked = [...messages, createUserMessage(clean)];
-    const fixed = generateConciergeReply(clean, activeWing, lastTopic);
+    const fixed = generateConciergeReply(clean, activeWing, lastTopic, lang);
     setDraft('');
-    if (hasFixedReply(clean)) {
-      setMessages([...asked, fixed]);
-      return;
-    }
+    setSentCount((n) => n + 1);
+    setFirstFresh(messages.length);
     setMessages(asked);
     setThinking(true);
-    const reply = await askAssistant(asked, activeWing).catch(() => fixed);
+    const reply = hasFixedReply(clean)
+      ? await new Promise<ConciergeMessage>((done) => setTimeout(() => done(fixed), FIXED_REPLY_MS))
+      : await askAssistant(asked, activeWing, lang).catch(() => fixed);
     setMessages([...asked, reply]);
     setThinking(false);
+  };
+
+  const runAction = (action: ConciergeAction) => {
+    onToggle(false);
+    if (action.intent === 'estimator') onTriggerEstimator(action.wing);
+    else onTriggerBooking(action.wing, 'Asked in the website chat');
   };
 
   return (
@@ -75,13 +112,13 @@ export function AiConciergeWidget({
           type="button"
           onClick={() => onToggle(true)}
           aria-label="Open the clinic assistant"
-          className="fixed bottom-6 right-6 z-40 hidden min-h-[54px] items-center gap-2.5 rounded-full bg-[#141514] px-5 py-3 text-sm font-semibold text-white shadow-2xl transition-transform hover:scale-[1.03] active:scale-[0.98] md:inline-flex"
+          className="mark-host ask-pill fixed bottom-6 right-6 z-40 hidden min-h-[56px] items-center gap-3 rounded-full bg-[#141514] py-2.5 pl-3 pr-5 text-sm font-semibold text-white shadow-2xl transition-transform duration-300 active:scale-[0.97] md:inline-flex"
         >
           <span
-            className="flex h-7 w-7 items-center justify-center rounded-full text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-white"
             style={{ backgroundColor: 'var(--wing-accent)' }}
           >
-            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            <AssistantMark className="h-6 w-6" />
           </span>
           <span>Ask our AI assistant</span>
         </button>
@@ -95,102 +132,109 @@ export function AiConciergeWidget({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.96 }}
             transition={SPRING_SHEET}
-            aria-label="Aurelia clinic assistant"
-            className="fixed bottom-20 right-3 left-3 z-50 flex max-h-[74dvh] flex-col overflow-hidden rounded-[28px] border border-black/12 bg-[#FAF8F5] shadow-2xl sm:left-auto sm:bottom-6 sm:right-6 sm:w-[390px]"
+            aria-label={copy.label}
+            lang={urdu ? 'ur' : 'en'}
+            dir={urdu ? 'rtl' : 'ltr'}
+            className="fixed bottom-20 right-3 left-3 z-50 flex max-h-[74dvh] origin-bottom flex-col overflow-hidden rounded-[28px] border border-black/12 bg-[#FAF8F5] shadow-2xl sm:left-auto sm:bottom-6 sm:right-6 sm:w-[390px] sm:origin-bottom-right"
           >
             {/* Header */}
-            <div className="flex items-center justify-between gap-3 bg-[#121413] px-5 py-4 text-white">
-              <div className="flex items-center gap-3">
-                <span
-                  className="flex h-10 w-10 items-center justify-center rounded-2xl text-white"
-                  style={{ backgroundColor: 'var(--wing-accent)' }}
-                >
-                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold">Aurelia AI assistant</p>
-                  <p className="flex items-center gap-1.5 text-[11px] text-white/70">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    <span>{WINGS[activeWing].shortLabel} · English or Roman Urdu</span>
-                  </p>
-                </div>
+            <div className="flex shrink-0 items-center gap-2.5 bg-[#121413] px-4 py-3.5 text-white">
+              <motion.span
+                initial={{ scale: 0.7, rotate: -90 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ ...SPRING_TACTILE, delay: 0.08 }}
+                className="mark-host flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white"
+                style={{ backgroundColor: 'var(--wing-accent)' }}
+              >
+                <AssistantMark state={thinking ? 'thinking' : 'idle'} className="h-7 w-7" />
+              </motion.span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold" dir="ltr" style={{ textAlign: urdu ? 'right' : 'left' }}>
+                  {copy.title}
+                </p>
+                <p className="flex items-center gap-1.5 text-[11px] text-white/70">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                  <span key={lang} className={`lang-in truncate ${font}`}>{copy.wings[activeWing]}</span>
+                </p>
+              </div>
+              <div role="group" aria-label="Chat language" dir="ltr" className="flex shrink-0 rounded-full bg-white/10 p-1">
+                {LANGS.map(([id, short, name]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    lang={id === 'urdu' ? 'ur' : 'en'}
+                    aria-label={name}
+                    aria-pressed={lang === id}
+                    onPointerEnter={id === 'urdu' ? loadUrduFont : undefined}
+                    onClick={() => pickLang(id)}
+                    className={`relative flex h-9 min-w-[46px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors duration-200 ${lang === id ? 'text-[#141514]' : 'text-white/75'}`}
+                  >
+                    {lang === id && (
+                      <motion.span layoutId="chat-lang" transition={SPRING_TACTILE} className="absolute inset-0 rounded-full bg-white" />
+                    )}
+                    <span className={`relative ${id === 'urdu' ? 'text-[13px]' : ''}`}>{short}</span>
+                  </button>
+                ))}
               </div>
               <button
                 type="button"
                 onClick={() => onToggle(false)}
-                aria-label="Close the assistant"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+                aria-label={copy.close}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             {/* Messages Thread */}
-            <div className="flex-1 space-y-3 overflow-y-auto p-4" role="log" aria-live="polite">
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col ${
-                    msg.sender === 'user' ? 'items-end' : 'items-start'
-                  }`}
-                >
-                  <div
-                    className={`max-w-[86%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                      msg.sender === 'user'
-                        ? 'rounded-br-sm bg-[#141514] text-white'
-                        : 'rounded-bl-sm border border-black/8 bg-white text-[#141514] shadow-2xs'
-                    }`}
-                  >
-                    {msg.text}
-                  </div>
-                  {msg.action && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!msg.action) return;
-                        onToggle(false);
-                        if (msg.action.intent === 'estimator') {
-                          onTriggerEstimator(msg.action.wing);
-                        } else {
-                          onTriggerBooking(msg.action.wing, 'Asked in the website chat');
-                        }
-                      }}
-                      className="mt-2 inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-white shadow-xs transition-transform active:scale-95"
-                      style={{ backgroundColor: 'var(--wing-accent)' }}
-                    >
-                      <span>{msg.action.label}</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              ))}
+            <div className="flex-1 space-y-3 overflow-y-auto overflow-x-hidden p-4" role="log" aria-live="polite">
+              {messages.map((msg, i) => {
+                const answered = i < messages.length - 1;
+                return (
+                  <MessageBubble
+                    key={msg.id}
+                    message={msg}
+                    fresh={i >= firstFresh}
+                    receipt={msg.sender === 'user' ? { answered, label: answered ? copy.answered : copy.sent } : undefined}
+                    onAction={runAction}
+                  />
+                );
+              })}
               {thinking && (
-                <div
-                  className="flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-sm border border-black/8 bg-white px-4 py-4 shadow-2xs"
+                <motion.div
+                  initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ ...SPRING_TACTILE, delay: 0.22 }}
+                  className="flex origin-top items-start gap-2"
                   role="status"
-                  aria-label="The assistant is writing"
                 >
-                  {[0, 1, 2].map((i) => (
-                    <span
-                      key={i}
-                      className="h-2 w-2 animate-pulse rounded-full bg-[#141514]/45"
-                      style={{ animationDelay: `${i * 180}ms` }}
-                    />
-                  ))}
-                </div>
+                  <AssistantAvatar thinking />
+                  <span className="flex min-h-[44px] items-center gap-2.5 rounded-2xl rounded-ss-sm border border-black/8 bg-white px-4 text-[13px] text-[#4E524F] shadow-2xs">
+                    <span className={font}>{copy.writing}</span>
+                    <span className="flex gap-1" aria-hidden="true">
+                      {[0, 1, 2].map((i) => (
+                        <span
+                          key={i}
+                          className="writing-dot h-1.5 w-1.5 rounded-full"
+                          style={{ backgroundColor: 'var(--wing-accent)', animationDelay: `${i * 130}ms` }}
+                        />
+                      ))}
+                    </span>
+                  </span>
+                </motion.div>
               )}
               <div ref={endRef} />
             </div>
 
             {/* Wing-Contextual Quick Prompts */}
-            <div className="flex shrink-0 gap-1.5 overflow-x-auto border-t border-black/8 bg-white/80 px-4 py-2.5">
-              {WING_QUICK_PROMPTS[activeWing].map((prompt) => (
+            <div key={lang} className="lang-in flex shrink-0 gap-1.5 overflow-x-auto border-t border-black/8 bg-white/80 px-4 py-2.5">
+              {WING_QUICK_PROMPTS[lang][activeWing].map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
                   onClick={() => void sendMessage(prompt)}
                   disabled={thinking}
-                  className="shrink-0 rounded-full border border-black/10 bg-[#FAF8F5] px-3 py-1.5 text-[11px] font-medium text-[#141514] transition-colors hover:border-black/25"
+                  className={`shrink-0 rounded-full border border-black/10 bg-[#FAF8F5] px-3 text-[#141514] transition-[border-color,transform,opacity] duration-150 hover:border-black/25 active:scale-[0.97] disabled:opacity-50 ${urdu ? 'font-urdu py-0.5 text-xs' : 'py-1.5 text-[11px] font-medium'}`}
                 >
                   {prompt}
                 </button>
@@ -203,28 +247,40 @@ export function AiConciergeWidget({
                 e.preventDefault();
                 void sendMessage(draft);
               }}
-              className="flex items-center gap-2 border-t border-black/8 bg-white px-3 pt-3"
+              className="flex shrink-0 items-center gap-2 border-t border-black/8 bg-white px-3 pt-3"
             >
               <input
                 type="text"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Ask about prices, time, recovery..."
-                aria-label="Your question"
+                placeholder={copy.placeholder}
+                aria-label={copy.question}
                 maxLength={400}
-                className="min-h-[44px] flex-1 rounded-full bg-[#FAF8F5] px-4 text-sm text-[#141514] outline-none placeholder:text-[#6C706D]"
+                dir={draft ? 'auto' : undefined}
+                className={`min-h-[46px] min-w-0 flex-1 rounded-full bg-[#FAF8F5] px-4 text-sm text-[#141514] outline-none placeholder:text-[#6C706D] ${font}`}
               />
               <button
                 type="submit"
-                aria-label="Send message"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition-transform active:scale-95"
+                aria-label={copy.send}
+                className={`relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-white transition-[transform,opacity] duration-150 active:scale-95 ${thinking ? 'opacity-60' : ''}`}
                 style={{ backgroundColor: 'var(--wing-accent)' }}
               >
-                <Send className="h-4 w-4" aria-hidden="true" />
+                {/* The plane leaves with the message and the next one rolls in. */}
+                <AnimatePresence initial={false}>
+                  <motion.span
+                    key={sentCount}
+                    initial={{ x: urdu ? 26 : -26, y: 26, opacity: 0 }}
+                    animate={{ x: 0, y: 0, opacity: 1, transition: { ...SPRING_TACTILE, delay: 0.22 } }}
+                    exit={{ x: urdu ? -30 : 30, y: -30, opacity: 0, transition: TRANSITION_WING }}
+                    className="absolute"
+                  >
+                    <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+                  </motion.span>
+                </AnimatePresence>
               </button>
             </form>
-            <p className="shrink-0 bg-white px-5 pb-3 pt-2 text-center text-[11px] leading-snug text-[#5E625F]">
-              AI can make mistakes; the doctor confirms everything. Please leave out personal details.
+            <p className={`shrink-0 bg-white px-5 pb-3 pt-2 text-center text-balance text-[11px] text-[#5E625F] ${urdu ? 'font-urdu' : 'leading-snug'}`}>
+              {copy.note}
             </p>
           </motion.aside>
         )}

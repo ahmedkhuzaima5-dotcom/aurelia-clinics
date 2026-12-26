@@ -1,4 +1,5 @@
-import { Calculator, Calendar, MessageCircle, MessagesSquare } from 'lucide-react';
+import { Calculator, Calendar, MessageCircle } from 'lucide-react';
+import { AssistantMark } from '@/features/concierge/components/AssistantMark';
 
 interface MobileBottomDockProps {
   readonly onJumpEstimator: () => void;
@@ -35,9 +36,9 @@ export function MobileBottomDock({
         <button
           type="button"
           onClick={onOpenConcierge}
-          className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium text-white/85 transition-colors active:bg-white/10"
+          className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium text-white/85 transition-colors active:bg-white/10 mark-host"
         >
-          <MessagesSquare className="h-4 w-4" aria-hidden="true" />
+          <AssistantMark className="-my-0.5 h-5 w-5 text-[#E9C88F]" />
           <span>Ask us</span>
         </button>
 

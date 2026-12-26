@@ -1,5 +1,5 @@
 import type { WingId } from '@/features/clinic-wings/types/clinic.types';
-import { createAssistantMessage, type ConciergeMessage } from './concierge.logic';
+import { createAssistantMessage, type ChatLang, type ConciergeMessage } from './concierge.logic';
 
 /** Longer than the server's own limit, so a slow answer still arrives. */
 const TIMEOUT_MS = 14_000;
@@ -14,12 +14,14 @@ interface AssistantAnswer {
 export async function askAssistant(
   history: readonly ConciergeMessage[],
   wing: WingId,
+  lang: ChatLang,
 ): Promise<ConciergeMessage> {
   const res = await fetch(`${import.meta.env.BASE_URL}chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       wing,
+      lang,
       messages: history.slice(-8).map((m) => ({ role: m.sender, text: m.text })),
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
