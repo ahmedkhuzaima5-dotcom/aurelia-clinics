@@ -3,6 +3,7 @@ import { MoveHorizontal, Sparkles, Clock, Stethoscope } from 'lucide-react';
 import { WING_ORDER, WINGS } from '@/features/clinic-wings/data/clinicData';
 import type { WingId } from '@/features/clinic-wings/types/clinic.types';
 import { SmartImage } from '@/components/ui/SmartImage';
+import { HairlineDrawing } from './HairlineDrawing';
 
 interface BeforeAfterSliderProps {
   readonly activeWing: WingId;
@@ -41,6 +42,7 @@ export function BeforeAfterSlider({
   }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     setIsDragging(true);
     updateFromClientX(e.clientX);
@@ -75,10 +77,10 @@ export function BeforeAfterSlider({
               className="font-mono-tabular text-xs font-medium uppercase tracking-[0.18em]"
               style={{ color: 'var(--wing-accent)' }}
             >
-              Verified Clinical Outcomes
+              Before and after
             </span>
             <h2 className="mt-2 font-editorial text-3xl font-medium tracking-tight text-[#141514] sm:text-4xl lg:text-[2.75rem]">
-              Drag to inspect real transformations.
+              Drag to compare.
             </h2>
           </div>
 
@@ -121,15 +123,21 @@ export function BeforeAfterSlider({
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
               onKeyDown={handleKeyDown}
+              // Without this a mouse drag picks up the photo itself and the browser cancels the pointer
+              onDragStart={(e) => e.preventDefault()}
               className="group relative aspect-[4/3] w-full cursor-ew-resize select-none overflow-hidden rounded-[28px] border border-black/10 bg-[#EAE4DB] shadow-[0_24px_60px_-24px_rgba(20,21,20,0.22)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141514]"
               style={{ touchAction: 'pan-y' }}
             >
               {/* Base Layer: AFTER Image (Full Right) */}
               <div className="absolute inset-0">
-                <SmartImage
-                  src={caseData.afterImage}
-                  alt={`${caseData.title} — ${caseData.afterLabel}`}
-                />
+                {caseData.visual.kind === 'photo' ? (
+                  <SmartImage
+                    src={caseData.visual.afterImage}
+                    alt={`${caseData.title}, ${caseData.afterLabel}`}
+                  />
+                ) : (
+                  <HairlineDrawing state="after" label="Drawing of a head with a full hairline" />
+                )}
               </div>
 
               {/* Clipped Layer: BEFORE Image (Left up to `position%`) */}
@@ -139,10 +147,14 @@ export function BeforeAfterSlider({
                   clipPath: `inset(0 ${100 - position}% 0 0)`,
                 }}
               >
-                <SmartImage
-                  src={caseData.beforeImage}
-                  alt={`${caseData.title} — ${caseData.beforeLabel}`}
-                />
+                {caseData.visual.kind === 'photo' ? (
+                  <SmartImage
+                    src={caseData.visual.beforeImage}
+                    alt={`${caseData.title}, ${caseData.beforeLabel}`}
+                  />
+                ) : (
+                  <HairlineDrawing state="before" label="Drawing of a head with receding temples and a thin forelock" />
+                )}
               </div>
 
               {/* Top Floating Labels */}
@@ -178,6 +190,11 @@ export function BeforeAfterSlider({
                 </span>
               </div>
             </div>
+            <p className="mt-3 text-xs text-[#5C605D]">
+              {caseData.visual.kind === 'photo'
+                ? 'Sample photos, edited to show how this works. A real clinic shows its own patients here, with their consent.'
+                : 'An illustration, not a patient. A real clinic shows its own patients here, with their consent.'}
+            </p>
           </div>
 
           {/* Case Notes & Instant Booking Card */}
@@ -191,7 +208,7 @@ export function BeforeAfterSlider({
                 }}
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Clinical Case Dossier
+                Example case
               </span>
 
               <h3 className="mt-4 font-editorial text-2xl font-medium leading-snug text-[#141514] sm:text-3xl">
@@ -212,7 +229,7 @@ export function BeforeAfterSlider({
                   />
                   <div>
                     <dt className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#6C706D]">
-                      Protocol Applied
+                      Treatment
                     </dt>
                     <dd className="text-sm font-semibold text-[#141514]">
                       {caseData.protocol}
@@ -228,7 +245,7 @@ export function BeforeAfterSlider({
                   />
                   <div>
                     <dt className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#6C706D]">
-                      Timeline &amp; Recovery
+                      Time
                     </dt>
                     <dd className="text-sm font-semibold text-[#141514]">
                       {caseData.timeline}
@@ -247,14 +264,14 @@ export function BeforeAfterSlider({
               <button
                 type="button"
                 onClick={() =>
-                  onBookCase(`Interested in similar result: ${caseData.title} (${caseData.protocol})`)
+                  onBookCase(`I would like to ask about: ${caseData.title}`)
                 }
                 className="w-full min-h-[50px] rounded-full bg-[#141514] px-6 py-3.5 text-sm font-semibold text-white transition-transform hover:bg-[#262826] active:scale-[0.98]"
               >
-                Request This Protocol Assessment
+                Ask about this treatment
               </button>
               <p className="mt-2.5 text-center text-[11px] text-[#6C706D]">
-                Includes digital baseline scan · Zero obligation
+                The first visit includes a scan. No obligation.
               </p>
             </div>
           </div>

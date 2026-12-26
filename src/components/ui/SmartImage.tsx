@@ -14,13 +14,18 @@ interface SmartImageProps {
  * - Priority images stay visible immediately (no opacity-0 trap on preloaded LCP frames)
  * - Graceful Swiss-clinical gradient fallback only if decoding genuinely errors
  */
+/** "/images/x.webp" works at the root of a domain and under a folder such as /demo/aurelia/ */
+const withBase = (path: string) =>
+  path.startsWith('/') ? `${import.meta.env.BASE_URL}${path.slice(1)}` : path;
+
 export function SmartImage({
-  src,
+  src: path,
   alt,
   className = '',
   priority = false,
   objectPosition = 'center center',
 }: SmartImageProps) {
+  const src = withBase(path);
   const imgRef = useRef<HTMLImageElement>(null);
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>(
     priority ? 'loaded' : 'loading',
@@ -49,7 +54,7 @@ export function SmartImage({
       {status === 'error' ? (
         <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F4EFE7] via-[#ECE5D9] to-[#E1D8CA] p-6 text-center">
           <span className="font-mono-tabular text-[11px] uppercase tracking-[0.16em] text-[#6C706D]">
-            Aurelia Clinical Visual
+            Aurelia
           </span>
           <p className="mt-2 max-w-[24ch] font-editorial text-lg text-[#141514]">{alt}</p>
         </div>
@@ -58,6 +63,7 @@ export function SmartImage({
           ref={imgRef}
           src={src}
           alt={alt}
+          draggable={false}
           loading={priority ? 'eager' : 'lazy'}
           decoding={priority ? 'sync' : 'async'}
           fetchPriority={priority ? 'high' : 'auto'}

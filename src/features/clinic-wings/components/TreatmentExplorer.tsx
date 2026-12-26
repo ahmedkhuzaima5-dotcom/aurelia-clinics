@@ -41,7 +41,7 @@ export function TreatmentExplorer({
               className="font-mono-tabular text-xs font-medium uppercase tracking-[0.18em]"
               style={{ color: 'var(--wing-accent)' }}
             >
-              Signature Clinical Menu
+              Treatments and prices
             </span>
             <h2 className="mt-2 font-editorial text-3xl font-medium tracking-tight text-[#141514] sm:text-4xl lg:text-[2.75rem]">
               {wing.fullName}
@@ -88,7 +88,7 @@ export function TreatmentExplorer({
               onClick={() => setSelectedCategory('All')}
               className="mt-4 min-h-[44px] rounded-full bg-[#141514] px-6 text-sm font-medium text-white"
             >
-              Show All Protocols
+              Show all treatments
             </button>
           </div>
         ) : (
@@ -152,7 +152,7 @@ export function TreatmentExplorer({
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-black/8 pt-5">
                   <div>
                     <span className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#6C706D]">
-                      Transparent Package
+                      Price
                     </span>
                     <span className="font-mono-tabular text-base font-semibold text-[#141514]">
                       {formatPKRRange(item.priceMinPKR, item.priceMaxPKR)}
@@ -175,7 +175,7 @@ export function TreatmentExplorer({
                           wing: item.wing,
                           treatmentName: item.name,
                           estimatedRange: formatPKRRange(item.priceMinPKR, item.priceMaxPKR),
-                          summaryNote: `Protocol Inquiry: ${item.name} (${formatPKRRange(item.priceMinPKR, item.priceMaxPKR)})`,
+                          summaryNote: `Asking about: ${item.name} (${formatPKRRange(item.priceMinPKR, item.priceMaxPKR)})`,
                         })
                       }
                       className="min-h-[44px] rounded-full px-5 text-xs font-semibold text-white transition-transform hover:brightness-110 active:scale-[0.98]"
@@ -233,7 +233,7 @@ export function TreatmentExplorer({
 
             <div>
               <h4 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wider text-[#6C706D]">
-                Clinical Highlights
+                Good to know
               </h4>
               <ul className="mt-3 space-y-2.5">
                 {activeTreatment.highlights.map((h) => (
@@ -251,7 +251,7 @@ export function TreatmentExplorer({
 
             <div className="rounded-2xl border border-black/8 bg-white p-4">
               <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#6C706D]">
-                Ideal Candidate
+                Suited to
               </span>
               <p className="mt-1 text-sm font-medium text-[#141514]">{activeTreatment.idealFor}</p>
             </div>
@@ -259,7 +259,7 @@ export function TreatmentExplorer({
             <div className="flex flex-col gap-3 border-t border-black/8 pt-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <span className="block font-mono-tabular text-[10px] uppercase text-[#6C706D]">
-                  Package Estimate
+                  Price
                 </span>
                 <span className="font-mono-tabular text-lg font-semibold text-[#141514]">
                   {formatPKRRange(activeTreatment.priceMinPKR, activeTreatment.priceMaxPKR)}
@@ -274,12 +274,12 @@ export function TreatmentExplorer({
                     wing: t.wing,
                     treatmentName: t.name,
                     estimatedRange: formatPKRRange(t.priceMinPKR, t.priceMaxPKR),
-                    summaryNote: `Protocol Inquiry: ${t.name} (${formatPKRRange(t.priceMinPKR, t.priceMaxPKR)})`,
+                    summaryNote: `Asking about: ${t.name} (${formatPKRRange(t.priceMinPKR, t.priceMaxPKR)})`,
                   });
                 }}
                 className="min-h-[48px] rounded-full bg-[#141514] px-7 text-sm font-semibold text-white transition-transform hover:bg-[#262826] active:scale-[0.98]"
               >
-                Reserve Consultation
+                Book a consultation
               </button>
             </div>
           </div>

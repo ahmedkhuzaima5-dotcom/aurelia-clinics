@@ -1,13 +1,10 @@
-import { Calculator, Calendar, MessageCircle, Sparkles } from 'lucide-react';
-import { buildWhatsAppUrl } from '@/lib/format';
-import { WINGS } from '../data/clinicData';
-import type { WingId } from '../types/clinic.types';
+import { Calculator, Calendar, MessageCircle, MessagesSquare } from 'lucide-react';
 
 interface MobileBottomDockProps {
-  readonly activeWing: WingId;
   readonly onJumpEstimator: () => void;
   readonly onOpenBooking: () => void;
   readonly onOpenConcierge: () => void;
+  readonly onOpenWhatsApp: () => void;
 }
 
 /**
@@ -15,16 +12,11 @@ interface MobileBottomDockProps {
  * Every button exceeds 44×44px minimum touch target for effortless one-hand use.
  */
 export function MobileBottomDock({
-  activeWing,
   onJumpEstimator,
   onOpenBooking,
   onOpenConcierge,
+  onOpenWhatsApp,
 }: MobileBottomDockProps) {
-  const wingName = WINGS[activeWing].fullName;
-  const whatsappHref = buildWhatsAppUrl(
-    `Assalam-o-Alaikum Aurelia Medical Suites, I would like information about ${wingName}.`,
-  );
-
   return (
     <nav
       aria-label="Quick clinic actions"
@@ -37,7 +29,7 @@ export function MobileBottomDock({
           className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium text-white/85 transition-colors active:bg-white/10"
         >
           <Calculator className="h-4 w-4" aria-hidden="true" />
-          <span>Estimate</span>
+          <span>Prices</span>
         </button>
 
         <button
@@ -45,19 +37,18 @@ export function MobileBottomDock({
           onClick={onOpenConcierge}
           className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium text-white/85 transition-colors active:bg-white/10"
         >
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          <span>AI Guide</span>
+          <MessagesSquare className="h-4 w-4" aria-hidden="true" />
+          <span>Ask us</span>
         </button>
 
-        <a
-          href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={onOpenWhatsApp}
           className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium text-[#70E0A8] transition-colors active:bg-white/10"
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           <span>WhatsApp</span>
-        </a>
+        </button>
 
         <button
           type="button"
@@ -66,7 +57,7 @@ export function MobileBottomDock({
           style={{ backgroundColor: 'var(--wing-accent)' }}
         >
           <Calendar className="h-4 w-4" aria-hidden="true" />
-          <span>Book Now</span>
+          <span>Book</span>
         </button>
       </div>
     </nav>

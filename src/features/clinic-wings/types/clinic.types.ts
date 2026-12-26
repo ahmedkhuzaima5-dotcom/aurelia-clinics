@@ -6,13 +6,17 @@ export interface TelemetryMetric {
   readonly subtext: string;
 }
 
+/** Photo pair, or a drawing where no honest photo pair exists. */
+export type BeforeAfterVisual =
+  | { readonly kind: 'photo'; readonly beforeImage: string; readonly afterImage: string }
+  | { readonly kind: 'hairline-drawing' };
+
 export interface BeforeAfterCase {
   readonly id: string;
   readonly wing: WingId;
   readonly title: string;
   readonly subtitle: string;
-  readonly beforeImage: string;
-  readonly afterImage: string;
+  readonly visual: BeforeAfterVisual;
   readonly beforeLabel: string;
   readonly afterLabel: string;
   readonly protocol: string;
@@ -28,7 +32,7 @@ export interface TreatmentItem {
   readonly tagline: string;
   readonly duration: string;
   readonly downtime: string;
-  readonly comfortLevel: 'Virtually Painless' | 'Mild Numbing Cream' | 'Local Anesthesia';
+  readonly comfortLevel: 'Little discomfort' | 'Numbing cream' | 'Local anaesthesia';
   readonly priceMinPKR: number;
   readonly priceMaxPKR: number;
   readonly badge?: string;

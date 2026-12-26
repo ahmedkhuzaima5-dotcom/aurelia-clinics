@@ -14,12 +14,17 @@ export function formatPKRCompact(amount: number): string {
 }
 
 export function formatPKRRange(min: number, max: number): string {
-  return `${formatPKRCompact(min)} – ${formatPKRCompact(max)}`;
+  return `${formatPKRCompact(min)}–${formatPKRCompact(max).replace('PKR ', '')}`;
 }
 
-const CLINIC_WHATSAPP_NUMBER = '923001234567';
-
-export function buildWhatsAppUrl(message: string): string {
-  const encoded = encodeURIComponent(message.trim());
-  return `https://wa.me/${CLINIC_WHATSAPP_NUMBER}?text=${encoded}`;
+/** "2026-12-28" -> "Mon 28 December" (read as a plain calendar date, never shifted by time zone). */
+export function formatVisitDate(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  if (!y || !m || !d) return isoDate;
+  return new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(y, m - 1, d)));
 }

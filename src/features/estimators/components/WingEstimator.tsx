@@ -91,7 +91,7 @@ function NorwoodScalpSchematic({ stage }: { readonly stage: NorwoodStage }) {
           Norwood Stage {stage} / 7
         </span>
         <p className="mt-1 text-xs leading-relaxed text-[#4E524F]">
-          Dashed contour marks primary micro-graft restoration zone; dark posterior arc represents safe permanent donor reserve.
+          Seen from above. The dashed line is where grafts would go, the dark band at the back is where they come from.
         </p>
       </div>
     </div>
@@ -99,24 +99,24 @@ function NorwoodScalpSchematic({ stage }: { readonly stage: NorwoodStage }) {
 }
 
 const SKIN_CONCERNS: readonly { id: SkinConcern; label: string; hint: string }[] = [
-  { id: 'glass-glow', label: 'Glass-Skin Glow', hint: 'Dullness & dehydration' },
-  { id: 'pigmentation', label: 'Melasma & Pigment', hint: 'Sun spots & uneven tone' },
-  { id: 'acne-scars', label: 'Acne Scars & Pores', hint: 'Texture & pitted marks' },
-  { id: 'anti-aging', label: 'Non-Surgical Lift', hint: 'Jawline & elasticity' },
-  { id: 'laser-hair', label: 'Laser Hair Removal', hint: 'Cryo-cooled permanent' },
+  { id: 'glass-glow', label: 'Dull or dry skin', hint: 'A fresher look' },
+  { id: 'pigmentation', label: 'Pigmentation', hint: 'Melasma, sun spots, marks' },
+  { id: 'acne-scars', label: 'Acne scars and pores', hint: 'Pitted or rough skin' },
+  { id: 'anti-aging', label: 'Loose skin', hint: 'Jawline and lower face' },
+  { id: 'laser-hair', label: 'Laser hair removal', hint: 'Face or body' },
 ];
 
 const DENTAL_GOALS: readonly { id: DentalGoal; label: string; hint: string }[] = [
-  { id: 'veneers', label: 'Porcelain Veneers', hint: '0.3mm E.max ceramic' },
-  { id: 'aligners', label: 'Clear Aligners', hint: 'Invisible 3D trays' },
-  { id: 'whitening', label: 'Laser Whitening', hint: '60-min Zoom LED lift' },
-  { id: 'implants', label: 'Swiss Implants', hint: 'Permanent Straumann' },
+  { id: 'veneers', label: 'Veneers', hint: 'Shape and shade' },
+  { id: 'aligners', label: 'Clear aligners', hint: 'Straighter teeth' },
+  { id: 'whitening', label: 'Whitening', hint: '60 minutes' },
+  { id: 'implants', label: 'Implants', hint: 'Missing teeth' },
 ];
 
 const SMILE_SHADES: readonly { id: SmileShade; label: string; swatch: string }[] = [
-  { id: 'natural-pearl', label: 'Natural Pearl (BL4)', swatch: '#F6F1E6' },
-  { id: 'swiss-bright', label: 'Swiss Bright (BL3)', swatch: '#FAF8F3' },
-  { id: 'editorial-white', label: 'Editorial Bright (BL2)', swatch: '#FFFFFF' },
+  { id: 'natural-pearl', label: 'Natural (BL4)', swatch: '#F6F1E6' },
+  { id: 'swiss-bright', label: 'Bright (BL3)', swatch: '#FAF8F3' },
+  { id: 'editorial-white', label: 'Very bright (BL2)', swatch: '#FFFFFF' },
 ];
 
 export function WingEstimator({
@@ -166,7 +166,7 @@ export function WingEstimator({
               className="font-mono-tabular text-xs font-medium uppercase tracking-[0.18em]"
               style={{ color: 'var(--wing-accent)' }}
             >
-              Instant Clinical Intelligence · Zero Wait
+              Instant estimate
             </span>
             <h2 className="mt-2 font-editorial text-3xl font-medium tracking-tight text-[#141514] sm:text-4xl lg:text-[2.75rem]">
               {wing.estimatorTitle}
@@ -214,9 +214,9 @@ export function WingEstimator({
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <label htmlFor="norwood-range" className="text-sm font-semibold text-[#141514]">
-                        1. Select Hair Thinning Pattern (Norwood Scale)
+                        1. Your hair loss stage (Norwood scale)
                       </label>
-                      <span className="rounded-full bg-[#E8F4EF] px-3 py-1 font-mono-tabular text-xs font-semibold text-[#185D47]">
+                      <span className="shrink-0 whitespace-nowrap rounded-full bg-[#E8F4EF] px-3 py-1 font-mono-tabular text-xs font-semibold text-[#185D47]">
                         Stage {norwoodStage}
                       </span>
                     </div>
@@ -252,14 +252,14 @@ export function WingEstimator({
                   {/* Technique Selector */}
                   <div>
                     <p className="text-sm font-semibold text-[#141514]">
-                      2. Choose Restoration Technique
+                      2. Technique
                     </p>
                     <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                       {(
                         [
-                          { id: 'sapphire-fue', label: 'Sapphire FUE', sub: 'High coverage' },
-                          { id: 'dhi-micro', label: 'DHI Choi Pen', sub: 'No-shave option' },
-                          { id: 'hybrid-prp', label: 'FUE + Exosome', sub: 'Fastest healing' },
+                          { id: 'sapphire-fue', label: 'Sapphire FUE', sub: 'Larger areas' },
+                          { id: 'dhi-micro', label: 'DHI Choi pen', sub: 'No-shave option' },
+                          { id: 'hybrid-prp', label: 'FUE with PRP', sub: 'Adds PRP visits' },
                         ] as const
                       ).map((opt) => {
                         const active = hairTech === opt.id;
@@ -284,12 +284,12 @@ export function WingEstimator({
 
                   {/* Density Toggle */}
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/8 pt-4">
-                    <span className="text-sm font-semibold text-[#141514]">3. Hairline Density Goal</span>
+                    <span className="text-sm font-semibold text-[#141514]">3. Density</span>
                     <div className="inline-flex rounded-full border border-black/10 bg-[#FAF8F5] p-1">
                       {(
                         [
-                          { id: 'natural', label: 'Natural Age-Appropriate' },
-                          { id: 'high-density', label: 'Maximum Density (+15%)' },
+                          { id: 'natural', label: 'Natural' },
+                          { id: 'high-density', label: 'Denser (+15% grafts)' },
                         ] as const
                       ).map((d) => (
                         <button
@@ -313,7 +313,7 @@ export function WingEstimator({
                 <div className="flex flex-col justify-between rounded-[28px] bg-[#121413] p-6 text-white shadow-xl sm:p-8 lg:col-span-5">
                   <div>
                     <span className="font-mono-tabular text-[11px] uppercase tracking-[0.16em] text-[#59C29F]">
-                      Live Surgical Blueprint
+                      Your estimate
                     </span>
                     <h3 className="mt-2 font-editorial text-2xl font-medium text-white sm:text-3xl">
                       {hairResult.stageLabel}
@@ -323,21 +323,21 @@ export function WingEstimator({
                     </p>
 
                     <div className="mt-6 grid grid-cols-2 gap-3">
-                      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-3 sm:p-4">
                         <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-white/60">
-                          Estimated Grafts
+                          Grafts
                         </span>
-                        <p className="font-mono-tabular mt-1 text-xl font-semibold text-[#59C29F]">
+                        <p className="font-mono-tabular mt-1 whitespace-nowrap text-[15px] font-semibold sm:text-xl text-[#59C29F]">
                           {norwoodStage === 1
-                            ? 'Non-Surgical'
+                            ? 'No surgery'
                             : `${hairResult.graftsMin.toLocaleString()}–${hairResult.graftsMax.toLocaleString()}`}
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-3 sm:p-4">
                         <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-white/60">
-                          All-Inclusive PKR
+                          Estimated price
                         </span>
-                        <p className="font-mono-tabular mt-1 text-xl font-semibold text-white">
+                        <p className="font-mono-tabular mt-1 whitespace-nowrap text-[15px] font-semibold sm:text-xl text-white">
                           {hairResult.priceRangeLabel}
                         </p>
                       </div>
@@ -371,7 +371,7 @@ export function WingEstimator({
                     }
                     className="mt-8 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#288164] px-6 py-3.5 text-sm font-semibold text-white transition-transform hover:bg-[#319776] active:scale-[0.98]"
                   >
-                    <span>Lock This Graft Estimate &amp; Book</span>
+                    <span>Book with this estimate</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
@@ -391,7 +391,7 @@ export function WingEstimator({
                 <div className="space-y-6 rounded-[28px] border border-black/8 bg-white p-6 shadow-xs sm:p-8 lg:col-span-7">
                   <div>
                     <p className="text-sm font-semibold text-[#141514]">
-                      1. What is your primary skin goal?
+                      1. What would you like to change?
                     </p>
                     <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       {SKIN_CONCERNS.map((item) => {
@@ -448,7 +448,7 @@ export function WingEstimator({
                 <div className="flex flex-col justify-between rounded-[28px] bg-[#121413] p-6 text-white shadow-xl sm:p-8 lg:col-span-5">
                   <div>
                     <span className="font-mono-tabular text-[11px] uppercase tracking-[0.16em] text-[#D8B478]">
-                      Matched Dermatology Protocol
+                      Suggested treatment
                     </span>
                     <h3 className="mt-2 font-editorial text-2xl font-medium text-white sm:text-3xl">
                       {skinResult.protocolName}
@@ -458,15 +458,15 @@ export function WingEstimator({
                     </p>
 
                     <div className="mt-6 grid grid-cols-2 gap-3">
-                      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-3 sm:p-4">
                         <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-white/60">
-                          Per Session / Plan
+                          Price
                         </span>
-                        <p className="font-mono-tabular mt-1 text-lg font-semibold text-[#D8B478]">
+                        <p className="font-mono-tabular mt-1 whitespace-nowrap text-[15px] font-semibold sm:text-lg text-[#D8B478]">
                           {skinResult.priceRangeLabel}
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-3 sm:p-4">
                         <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-white/60">
                           Downtime
                         </span>
@@ -478,7 +478,7 @@ export function WingEstimator({
 
                     <div className="mt-5">
                       <p className="font-mono-tabular text-[10px] uppercase tracking-wider text-white/55">
-                        Included Clinical Steps
+                        What is included
                       </p>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         {skinResult.includedSteps.map((step) => (
@@ -506,7 +506,7 @@ export function WingEstimator({
                     }
                     className="mt-8 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#B88A44] px-6 py-3.5 text-sm font-semibold text-white transition-transform hover:bg-[#C69C57] active:scale-[0.98]"
                   >
-                    <span>Book This Skin Protocol</span>
+                    <span>Book with this estimate</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
@@ -526,7 +526,7 @@ export function WingEstimator({
                 <div className="space-y-6 rounded-[28px] border border-black/8 bg-white p-6 shadow-xs sm:p-8 lg:col-span-7">
                   <div>
                     <p className="text-sm font-semibold text-[#141514]">
-                      1. Choose Your Smile Enhancement
+                      1. Treatment
                     </p>
                     <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       {DENTAL_GOALS.map((g) => {
@@ -553,7 +553,7 @@ export function WingEstimator({
                   {/* Interactive Ceramic Shade Selector */}
                   <div className="border-t border-black/8 pt-5">
                     <p className="text-sm font-semibold text-[#141514]">
-                      2. Select Ceramic / Enamel Shade Luminosity
+                      2. Shade
                     </p>
                     <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                       {SMILE_SHADES.map((s) => {
@@ -584,12 +584,12 @@ export function WingEstimator({
                   {/* Arch Selection */}
                   {dentalGoal !== 'whitening' && (
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/8 pt-4">
-                      <span className="text-sm font-semibold text-[#141514]">3. Smile Coverage</span>
+                      <span className="text-sm font-semibold text-[#141514]">3. How many teeth</span>
                       <div className="inline-flex rounded-full border border-black/10 bg-[#FAF8F5] p-1">
                         {(
                           [
-                            { id: 'upper', label: 'Upper Smile Line' },
-                            { id: 'both', label: 'Full Upper + Lower' },
+                            { id: 'upper', label: dentalGoal === 'implants' ? '1 tooth' : 'Upper teeth' },
+                            { id: 'both', label: dentalGoal === 'implants' ? '2 teeth' : 'Upper and lower' },
                           ] as const
                         ).map((a) => (
                           <button
@@ -614,7 +614,7 @@ export function WingEstimator({
                 <div className="flex flex-col justify-between rounded-[28px] bg-[#121413] p-6 text-white shadow-xl sm:p-8 lg:col-span-5">
                   <div>
                     <span className="font-mono-tabular text-[11px] uppercase tracking-[0.16em] text-[#66BBE0]">
-                      3D Digital Smile Roadmap
+                      Your estimate
                     </span>
                     <h3 className="mt-2 font-editorial text-2xl font-medium text-white sm:text-3xl">
                       {dentalResult.treatmentTitle}
@@ -624,15 +624,15 @@ export function WingEstimator({
                     </p>
 
                     <div className="mt-6 grid grid-cols-2 gap-3">
-                      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-3 sm:p-4">
                         <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-white/60">
-                          Estimated Package
+                          Estimated price
                         </span>
-                        <p className="font-mono-tabular mt-1 text-lg font-semibold text-[#66BBE0]">
+                        <p className="font-mono-tabular mt-1 whitespace-nowrap text-[15px] font-semibold sm:text-lg text-[#66BBE0]">
                           {dentalResult.priceRangeLabel}
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-3 sm:p-4">
                         <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-white/60">
                           Timeline
                         </span>
@@ -670,13 +670,16 @@ export function WingEstimator({
                     }
                     className="mt-8 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#2F7A9F] px-6 py-3.5 text-sm font-semibold text-white transition-transform hover:bg-[#3A8DB6] active:scale-[0.98]"
                   >
-                    <span>Book 3D Trial Smile Scan</span>
+                    <span>Book with this estimate</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
+          <p className="mt-5 text-xs text-[#6C706D]">
+            This is an estimate, not a diagnosis. The doctor confirms the plan and the price at your first visit.
+          </p>
         </div>
       </div>
     </section>

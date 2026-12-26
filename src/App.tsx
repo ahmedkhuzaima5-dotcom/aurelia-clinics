@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { ConceptBar } from '@/components/layout/ConceptBar';
+import { SheetModal } from '@/components/ui/SheetModal';
+import { WhatsAppPreview } from '@/components/ui/WhatsAppPreview';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { ClinicHeader } from '@/features/clinic-wings/components/ClinicHeader';
 import { HeroStage25D } from '@/features/clinic-wings/components/HeroStage25D';
@@ -12,11 +15,12 @@ import { BookingSheet } from '@/features/booking/components/BookingSheet';
 import { bookingReducer } from '@/features/booking/logic/bookingMachine';
 import { AiConciergeWidget } from '@/features/concierge/components/AiConciergeWidget';
 import type { BookingPrefill, WingId } from '@/features/clinic-wings/types/clinic.types';
-import { WING_ORDER, WINGS } from '@/features/clinic-wings/data/clinicData';
+import { CLINIC_HOURS, WING_ORDER, WINGS } from '@/features/clinic-wings/data/clinicData';
 
 export function App() {
   const [activeWing, setActiveWing] = useState<WingId>('skin');
   const [conciergeOpen, setConciergeOpen] = useState<boolean>(false);
+  const [whatsAppOpen, setWhatsAppOpen] = useState<boolean>(false);
   const [bookingState, dispatchBooking] = useReducer(bookingReducer, {
     status: 'closed',
   });
@@ -37,6 +41,8 @@ export function App() {
     [activeWing],
   );
 
+  const closeWhatsApp = useCallback(() => setWhatsAppOpen(false), []);
+
   const handleJumpToEstimator = useCallback(() => {
     const el = document.getElementById('estimator');
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -45,6 +51,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh bg-[#FAF8F5] text-[#141514] pb-24 md:pb-0">
+        <ConceptBar />
         <ClinicHeader
           activeWing={activeWing}
           onSelectWing={setActiveWing}
@@ -97,7 +104,7 @@ export function App() {
           </ErrorBoundary>
         </main>
 
-        {/* Minimal Swiss Footer */}
+        {/* Footer */}
         <footer className="border-t border-black/8 bg-white py-12">
           <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
             <div>
@@ -105,10 +112,10 @@ export function App() {
                 AURELIA Medical Suites
               </p>
               <p className="mt-1 text-xs text-[#6C706D]">
-                Skin &amp; Laser · Sapphire FUE Hair Restoration · Swiss Cosmetic Dentistry
+                Skin and laser, hair transplants and cosmetic dentistry
               </p>
               <p className="mt-1 font-mono-tabular text-[11px] text-[#6C706D]">
-                F-7 Markaz &amp; Blue Area, Islamabad · +92 300 123 4567
+                F-7 Markaz &amp; Blue Area, Islamabad · {CLINIC_HOURS}
               </p>
             </div>
 
@@ -132,24 +139,38 @@ export function App() {
 
         {/* Mobile Native-App Bottom Dock */}
         <MobileBottomDock
-          activeWing={activeWing}
           onJumpEstimator={handleJumpToEstimator}
           onOpenBooking={() => handleOpenBooking()}
           onOpenConcierge={() => setConciergeOpen(true)}
+          onOpenWhatsApp={() => setWhatsAppOpen(true)}
         />
+
+        <SheetModal
+          open={whatsAppOpen}
+          onClose={closeWhatsApp}
+          title="WhatsApp"
+          subtitle="One tap opens a chat with this message ready to send."
+        >
+          <WhatsAppPreview
+            direction="sent"
+            message={`Assalam-o-Alaikum! I would like to know more about ${WINGS[activeWing].fullName}. When can I visit?`}
+            note="On a live site this opens the clinic's own WhatsApp. Aurelia is made up, so nothing is sent here."
+          />
+        </SheetModal>
 
         {/* Deterministic FSM Booking Sheet */}
         <BookingSheet state={bookingState} dispatch={dispatchBooking} />
 
-        {/* Live Frontend AI Clinic Concierge Demo */}
+        {/* Scripted clinic assistant */}
         <AiConciergeWidget
           activeWing={activeWing}
           open={conciergeOpen}
           onToggle={setConciergeOpen}
-          onTriggerBooking={(note) =>
-            handleOpenBooking({ wing: activeWing, summaryNote: note })
-          }
-          onTriggerEstimator={handleJumpToEstimator}
+          onTriggerBooking={(wing, note) => handleOpenBooking({ wing, summaryNote: note })}
+          onTriggerEstimator={(wing) => {
+            setActiveWing(wing);
+            handleJumpToEstimator();
+          }}
         />
       </div>
     </MotionConfig>

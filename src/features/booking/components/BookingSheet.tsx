@@ -1,12 +1,17 @@
 import { useEffect } from 'react';
-import { CheckCircle2, Loader2, MessageCircle, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Info, Loader2 } from 'lucide-react';
 import { SheetModal } from '@/components/ui/SheetModal';
 import { WING_ORDER, WINGS } from '@/features/clinic-wings/data/clinicData';
 import type { WingId } from '@/features/clinic-wings/types/clinic.types';
-import { buildWhatsAppUrl } from '@/lib/format';
+import { WhatsAppPreview } from '@/components/ui/WhatsAppPreview';
+import { formatVisitDate } from '@/lib/format';
 import {
+  bookingFormSchema,
+  bookingWindow,
   generateBookingReference,
-  type BookingFormPayload,
+  openSlots,
+  SLOTS,
+  type BookingConfirmation,
   type BookingMachineEvent,
   type BookingMachineState,
 } from '../logic/bookingMachine';
@@ -16,18 +21,20 @@ interface BookingSheetProps {
   readonly dispatch: React.Dispatch<BookingMachineEvent>;
 }
 
-const BRANCH_OPTIONS: readonly BookingFormPayload['branch'][] = [
-  'Islamabad — F-7 Markaz',
-  'Islamabad — Blue Area Suite',
-  'Online Video Assessment',
-];
+const BRANCH_OPTIONS = bookingFormSchema.innerType().shape.branch.options;
 
-const SLOT_OPTIONS: readonly BookingFormPayload['preferredSlot'][] = [
-  '11:00 AM',
-  '01:30 PM',
-  '04:00 PM',
-  '06:30 PM',
-];
+function confirmationMessage({ referenceCode, payload }: BookingConfirmation): string {
+  return [
+    `Assalam-o-Alaikum ${payload.patientName}, your visit to Aurelia is booked.`,
+    '',
+    `${WINGS[payload.wing].fullName}`,
+    `${formatVisitDate(payload.preferredDate)}, ${payload.preferredSlot}`,
+    `${payload.branch}`,
+    `Ref: ${referenceCode}`,
+    '',
+    'Reply 1 to confirm or 2 to change the time.',
+  ].join('\n');
+}
 
 export function BookingSheet({ state, dispatch }: BookingSheetProps) {
   const isOpen = state.status !== 'closed';
@@ -49,16 +56,17 @@ export function BookingSheet({ state, dispatch }: BookingSheetProps) {
   return (
     <SheetModal
       open={isOpen}
+      scrollTopOn={state.status === 'confirmed'}
       onClose={handleClose}
       title={
         state.status === 'confirmed'
-          ? 'Private Slot Reserved'
-          : 'Reserve Private Consultation'
+          ? 'Your visit is booked'
+          : 'Book a consultation'
       }
       subtitle={
         state.status === 'confirmed'
-          ? 'Our medical coordinator has queued your priority suite.'
-          : 'Includes 3D digital baseline scan · Zero upfront fee'
+          ? 'This is what your patient would see.'
+          : 'The first visit includes a scan. Nothing to pay now.'
       }
     >
       {state.status === 'confirmed' ? (
@@ -81,29 +89,23 @@ export function BookingSheet({ state, dispatch }: BookingSheetProps) {
               {state.confirmation.payload.branch}
             </p>
             <p className="font-mono-tabular mt-1 text-xs font-semibold text-[#141514]">
-              {state.confirmation.payload.preferredDate} at{' '}
+              {formatVisitDate(state.confirmation.payload.preferredDate)},{' '}
               {state.confirmation.payload.preferredSlot}
             </p>
           </div>
 
-          <a
-            href={buildWhatsAppUrl(
-              `Assalam-o-Alaikum Aurelia! I just reserved slot ${state.confirmation.referenceCode}.\nName: ${state.confirmation.payload.patientName}\nWing: ${WINGS[state.confirmation.payload.wing].fullName}\nBranch: ${state.confirmation.payload.branch}\nDate & Time: ${state.confirmation.payload.preferredDate} @ ${state.confirmation.payload.preferredSlot}${state.confirmation.payload.notes ? `\nNotes: ${state.confirmation.payload.notes}` : ''}`,
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#185D47] px-6 text-sm font-semibold text-white transition-transform hover:brightness-110 active:scale-[0.98]"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Send Pass to Clinic WhatsApp</span>
-          </a>
+          <WhatsAppPreview
+            direction="received"
+            message={confirmationMessage(state.confirmation)}
+            note="On a live site the patient gets this on WhatsApp and the clinic gets it in its calendar. Here nothing is sent."
+          />
 
           <button
             type="button"
             onClick={handleClose}
             className="min-h-[44px] w-full rounded-full border border-black/12 text-sm font-medium text-[#4E524F] hover:bg-black/4"
           >
-            Return to Website
+            Back to the website
           </button>
         </div>
       ) : state.status === 'editing' || state.status === 'submitting' ? (
@@ -118,7 +120,7 @@ export function BookingSheet({ state, dispatch }: BookingSheetProps) {
           {/* Wing Selector */}
           <div>
             <span className="block text-xs font-semibold uppercase tracking-wider text-[#6C706D]">
-              Clinical Wing
+              Department
             </span>
             <div className="mt-2 grid grid-cols-3 gap-2">
               {WING_ORDER.map((id: WingId) => {
@@ -180,7 +182,7 @@ export function BookingSheet({ state, dispatch }: BookingSheetProps) {
                 id="patient-phone"
                 type="tel"
                 autoComplete="tel"
-                placeholder="0300 1234567"
+                placeholder="03XX XXXXXXX"
                 value={state.draft.phone}
                 onChange={(e) =>
                   dispatch({
@@ -203,7 +205,7 @@ export function BookingSheet({ state, dispatch }: BookingSheetProps) {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="clinic-branch" className="block text-xs font-semibold text-[#141514]">
-                Preferred Suite
+                Branch
               </label>
               <select
                 id="clinic-branch"
@@ -227,11 +229,13 @@ export function BookingSheet({ state, dispatch }: BookingSheetProps) {
 
             <div>
               <label htmlFor="visit-date" className="block text-xs font-semibold text-[#141514]">
-                Preferred Date
+                Date
               </label>
               <input
                 id="visit-date"
                 type="date"
+                min={bookingWindow().min}
+                max={bookingWindow().max}
                 value={state.draft.preferredDate}
                 onChange={(e) =>
                   dispatch({
@@ -242,21 +246,27 @@ export function BookingSheet({ state, dispatch }: BookingSheetProps) {
                 }
                 className="mt-1.5 min-h-[46px] w-full rounded-xl border border-black/14 bg-white px-3.5 text-sm text-[#141514] outline-none focus:border-[#141514]"
               />
+              {state.status === 'editing' && state.fieldErrors.preferredDate && (
+                <p className="mt-1 text-xs font-medium text-red-700">{state.fieldErrors.preferredDate}</p>
+              )}
             </div>
           </div>
 
           {/* Time Slots */}
           <div>
             <span className="block text-xs font-semibold text-[#141514]">
-              Available Private Slots
+              Time
             </span>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {SLOT_OPTIONS.map((slot) => {
-                const active = state.draft.preferredSlot === slot;
+              {SLOTS.map((slot) => {
+                const open = openSlots(state.draft.preferredDate).includes(slot);
+                const active = open && state.draft.preferredSlot === slot;
                 return (
                   <button
                     key={slot}
                     type="button"
+                    disabled={!open}
+                    aria-pressed={active}
                     onClick={() =>
                       dispatch({
                         type: 'UPDATE_FIELD',
@@ -264,7 +274,7 @@ export function BookingSheet({ state, dispatch }: BookingSheetProps) {
                         value: slot,
                       })
                     }
-                    className={`min-h-[44px] rounded-xl border font-mono-tabular text-xs font-medium transition-colors ${
+                    className={`min-h-[44px] rounded-xl border font-mono-tabular text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:line-through disabled:opacity-40 ${
                       active
                         ? 'border-transparent text-white'
                         : 'border-black/10 bg-white text-[#141514]'
@@ -276,12 +286,15 @@ export function BookingSheet({ state, dispatch }: BookingSheetProps) {
                 );
               })}
             </div>
+            {state.status === 'editing' && state.fieldErrors.preferredSlot && (
+              <p className="mt-1 text-xs font-medium text-red-700">{state.fieldErrors.preferredSlot}</p>
+            )}
           </div>
 
           {/* Pre-filled Calculator / Notes */}
           <div>
             <label htmlFor="visit-notes" className="block text-xs font-semibold text-[#141514]">
-              Protocol / Estimate Notes (Optional)
+              Note for the doctor (optional)
             </label>
             <textarea
               id="visit-notes"
@@ -294,7 +307,8 @@ export function BookingSheet({ state, dispatch }: BookingSheetProps) {
                   value: e.target.value,
                 })
               }
-              placeholder="Share any goals or estimator summary..."
+              placeholder="What would you like help with?"
+              maxLength={400}
               className="mt-1.5 w-full rounded-xl border border-black/14 bg-white p-3 text-sm text-[#141514] outline-none focus:border-[#141514]"
             />
           </div>
@@ -307,16 +321,16 @@ export function BookingSheet({ state, dispatch }: BookingSheetProps) {
             {state.status === 'submitting' ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Confirming Private Suite...</span>
+                <span>Booking...</span>
               </>
             ) : (
-              <span>Confirm Private Reservation</span>
+              <span>Book this visit</span>
             )}
           </button>
 
           <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#6C706D]">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>100% confidential patient record · Instant WhatsApp pass</span>
+            <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Concept website: nothing you type here is sent or saved.</span>
           </p>
         </form>
       ) : null}

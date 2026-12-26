@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Calculator, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Calculator, MapPin, Stethoscope } from 'lucide-react';
 import { WINGS, WING_ORDER } from '../data/clinicData';
 import type { WingId } from '../types/clinic.types';
 import { Tilt25DCard } from '@/components/ui/Tilt25DCard';
@@ -59,7 +59,7 @@ export function HeroStage25D({
                     color: 'var(--wing-accent)',
                   }}
                 >
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{wing.eyebrow}</span>
                 </div>
 
@@ -91,10 +91,10 @@ export function HeroStage25D({
                     <Calculator className="h-4 w-4" aria-hidden="true" />
                     <span>
                       {activeWing === 'hair'
-                        ? 'Calculate My Grafts'
+                        ? 'Calculate my grafts'
                         : activeWing === 'skin'
-                          ? 'Match Skin Protocol'
-                          : 'Design My Smile'}
+                          ? 'Find my treatment'
+                          : 'Plan my smile'}
                     </span>
                   </button>
 
@@ -103,7 +103,7 @@ export function HeroStage25D({
                     onClick={onOpenBooking}
                     className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-black/14 bg-white px-7 py-3.5 text-sm font-semibold text-[#141514] shadow-xs transition-all hover:border-black/28 hover:bg-[#F3EFE9] active:scale-[0.98]"
                   >
-                    <span>Book Private Consultation</span>
+                    <span>Book a consultation</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
@@ -125,7 +125,7 @@ export function HeroStage25D({
 
                 {/* Subtle 3-Specialty Discovery Hint */}
                 <div className="mt-8 flex flex-wrap items-center gap-2 text-xs text-[#6C706D]">
-                  <span className="font-medium text-[#141514]">Three Specialist Wings:</span>
+                  <span className="font-medium text-[#141514]">Three departments:</span>
                   {WING_ORDER.map((id) => (
                     <button
                       key={id}
@@ -199,8 +199,8 @@ export function HeroStage25D({
                     className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white"
                     style={{ backgroundColor: 'var(--wing-accent)' }}
                   >
-                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                    Verified
+                    <MapPin className="h-3 w-3" aria-hidden="true" />
+                    {wing.specialist.experience}
                   </span>
                 </div>
               </div>
@@ -214,14 +214,14 @@ export function HeroStage25D({
                 className="glass-clinical absolute -left-2 top-5 z-20 max-w-[195px] rounded-2xl p-3.5 sm:-left-6 sm:top-8"
               >
                 <span className="block font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[#6C706D]">
-                  Active Suite
+                  Department
                 </span>
                 <p className="mt-0.5 text-sm font-semibold text-[#141514]">
                   {wing.fullName}
                 </p>
                 <div className="mt-2 flex items-center gap-1.5 text-[11px] font-medium" style={{ color: 'var(--wing-accent)' }}>
                   <span className="h-2 w-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--wing-accent)' }} />
-                  <span>Same-week slots open</span>
+                  <span>Open Monday to Saturday</span>
                 </div>
               </motion.div>
 

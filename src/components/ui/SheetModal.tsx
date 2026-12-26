@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { SPRING_SHEET, TRANSITION_MICRO } from '@/lib/motion';
@@ -10,6 +10,8 @@ interface SheetModalProps {
   readonly subtitle?: string;
   readonly children: ReactNode;
   readonly maxWidthClass?: string;
+  /** The sheet scrolls back to its top when this changes, e.g. from the form to the confirmation. */
+  readonly scrollTopOn?: boolean;
 }
 
 /**
@@ -24,13 +26,44 @@ export function SheetModal({
   subtitle,
   children,
   maxWidthClass = 'sm:max-w-xl',
+  scrollTopOn,
 }: SheetModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [scrollTopOn]);
+
+  // Move keyboard focus into the sheet, and back to the button that opened it
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement;
+    panelRef.current?.focus();
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
+      if (event.key !== 'Tab' || !panelRef.current) return;
+      const items = panelRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input, select, textarea',
+      );
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === panelRef.current)) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -58,11 +91,13 @@ export function SheetModal({
           />
 
           <motion.div
+            ref={panelRef}
+            tabIndex={-1}
             initial={{ opacity: 0, y: 40, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 28, scale: 0.98 }}
             transition={SPRING_SHEET}
-            className={`relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-[#FAF8F5] shadow-2xl sm:rounded-[28px] ${maxWidthClass}`}
+            className={`relative z-10 outline-none flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-[#FAF8F5] shadow-2xl sm:rounded-[28px] ${maxWidthClass}`}
           >
             {/* Mobile Sheet Handle */}
             <div className="flex justify-center pt-3 sm:hidden" aria-hidden="true">
@@ -81,14 +116,14 @@ export function SheetModal({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close modal"
+                aria-label="Close"
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white text-[#141514] transition-transform hover:bg-black/5 active:scale-95"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="overflow-y-auto px-6 py-6">{children}</div>
+            <div ref={bodyRef} className="overflow-y-auto px-6 py-6">{children}</div>
           </motion.div>
         </div>
       )}

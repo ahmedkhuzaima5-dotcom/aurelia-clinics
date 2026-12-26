@@ -1,5 +1,5 @@
-import { ArrowUpRight, MapPin, ShieldCheck } from 'lucide-react';
-import { CLINIC_TRUST_PILLARS, WING_ORDER, WINGS } from '../data/clinicData';
+import { ArrowUpRight, Building2, MapPin } from 'lucide-react';
+import { CLINIC_HOURS, CLINIC_TRUST_PILLARS, WING_ORDER, WINGS } from '../data/clinicData';
 import type { WingId } from '../types/clinic.types';
 import { SmartImage } from '@/components/ui/SmartImage';
 import { Tilt25DCard } from '@/components/ui/Tilt25DCard';
@@ -24,14 +24,14 @@ export function ClinicSanctuary({
             <div className="flex flex-col justify-between p-8 sm:p-10 lg:col-span-5 lg:p-12">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1 font-mono-tabular text-[11px] uppercase tracking-[0.14em] text-white/85">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Swiss Clinical Architecture
+                  <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  The clinic
                 </span>
                 <h2 className="mt-5 font-editorial text-3xl font-medium leading-tight text-white sm:text-4xl">
-                  Three specialist wings. One private sanctuary.
+                  Three departments under one roof.
                 </h2>
                 <p className="mt-4 text-sm leading-relaxed text-white/75">
-                  Designed like a boutique architectural spa yet engineered to European surgical standards—private VIP recovery suites, zero crowded waiting halls, and strict patient discretion.
+                  Skin, hair and dental share one front desk and one patient file. Rooms are private, and visits run by appointment so the waiting area stays quiet.
                 </p>
               </div>
 
@@ -57,15 +57,15 @@ export function ClinicSanctuary({
             <div className="relative min-h-[280px] sm:min-h-[380px] lg:col-span-7">
               <SmartImage
                 src="/images/clinic-suite.webp"
-                alt="Aurelia private Swiss-inspired medical aesthetics flagship clinic lounge"
+                alt="Clinic lounge with wood panelling, plants and leather chairs"
               />
               <div className="glass-obsidian absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 sm:bottom-6 sm:left-6 sm:right-6">
                 <div className="flex items-center gap-2 text-xs text-white/90">
                   <MapPin className="h-4 w-4 text-white/70" aria-hidden="true" />
-                  <span>F-7 Markaz &amp; Blue Area, Islamabad · Mon–Sat 10 AM – 8 PM</span>
+                  <span>F-7 Markaz &amp; Blue Area, Islamabad · {CLINIC_HOURS}</span>
                 </div>
                 <span className="font-mono-tabular text-[11px] text-white/70">
-                  Private Valet Parking
+                  Parking on site
                 </span>
               </div>
             </div>
@@ -79,10 +79,10 @@ export function ClinicSanctuary({
               className="font-mono-tabular text-xs font-medium uppercase tracking-[0.18em]"
               style={{ color: 'var(--wing-accent)' }}
             >
-              Physician-Led Excellence
+              The doctors
             </span>
             <h2 className="mt-2 font-editorial text-3xl font-medium text-[#141514] sm:text-4xl">
-              Meet the Directors of all three wings.
+              Who you will see.
             </h2>
           </div>
 
@@ -119,7 +119,7 @@ export function ClinicSanctuary({
                           onClick={() => onSelectWing(id)}
                           className="rounded-full bg-[#FAF8F5] px-3 py-1.5 text-[11px] font-semibold text-[#141514] transition-colors hover:bg-black/8"
                         >
-                          {WINGS[id].shortLabel} Wing
+                          {WINGS[id].shortLabel}
                         </button>
                       </div>
 
@@ -142,7 +142,7 @@ export function ClinicSanctuary({
                       <button
                         type="button"
                         onClick={() =>
-                          onOpenBooking(id, `Private consultation request with ${doc.name}`)
+                          onOpenBooking(id, `I would like to see ${doc.name}`)
                         }
                         className="inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-[#141514] hover:underline"
                       >

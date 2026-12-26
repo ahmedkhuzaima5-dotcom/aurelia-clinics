@@ -34,81 +34,81 @@ const NORWOOD_BASE: Record<
   { label: string; desc: string; graftsMin: number; graftsMax: number; sessions: string; hours: string }
 > = {
   1: {
-    label: 'Stage I — Preventive',
-    desc: 'Minimal temple recession; ideal for regenerative PRP / GFC preservation rather than surgery.',
+    label: 'Stage I: early',
+    desc: 'Very little recession. PRP or GFC sessions make more sense here than surgery.',
     graftsMin: 0,
     graftsMax: 800,
-    sessions: 'PRP / Exosome Protocol (3 visits)',
+    sessions: 'PRP / GFC, 3 visits',
     hours: '45 mins / visit',
   },
   2: {
-    label: 'Stage II — Mature Hairline',
-    desc: 'Subtle frontal temple recession suitable for hairline framing and micro-density fill.',
+    label: 'Stage II: temples starting',
+    desc: 'The temples have started to move back. A small session can frame the hairline again.',
     graftsMin: 1200,
     graftsMax: 1600,
-    sessions: '1 Single Day Session',
+    sessions: '1 day',
     hours: '4 – 5 hrs',
   },
   3: {
-    label: 'Stage III — Frontal Recession',
-    desc: 'Defined M-shaped temple recession with early crown thinning; crisp hairline restoration.',
+    label: 'Stage III: front receding',
+    desc: 'A clear M shape at the front. Grafts rebuild the hairline and both temples.',
     graftsMin: 1800,
     graftsMax: 2400,
-    sessions: '1 Single Day Session',
+    sessions: '1 day',
     hours: '5 – 6 hrs',
   },
   4: {
-    label: 'Stage IV — Front & Crown',
-    desc: 'Noticeable frontal thinning plus emerging vertex/crown gap requiring dual-zone artistry.',
+    label: 'Stage IV: front and crown',
+    desc: 'Thinning at the front and a gap at the crown. Grafts are shared between the two areas.',
     graftsMin: 2600,
     graftsMax: 3400,
-    sessions: '1 Full Day Session',
+    sessions: '1 full day',
     hours: '6 – 7 hrs',
   },
   5: {
-    label: 'Stage V — Advanced Dual-Zone',
-    desc: 'Bridging band narrowing between hairline and crown; balanced density architecture.',
+    label: 'Stage V: wider loss',
+    desc: 'Only a thin band is left between the front and the crown. The front usually comes first.',
     graftsMin: 3500,
     graftsMax: 4300,
-    sessions: '1 Mega Session (or 2 Days)',
+    sessions: '1 long day, or 2 days',
     hours: '7 – 8 hrs',
   },
   6: {
-    label: 'Stage VI — Extensive Coverage',
-    desc: 'Front and crown merged; full architectural hairline + mid-scalp density reconstruction.',
+    label: 'Stage VI: front and crown joined',
+    desc: 'The front and crown have joined. Two days of work cover the hairline and the middle.',
     graftsMin: 4400,
     graftsMax: 5200,
-    sessions: '2 Consecutive Days',
+    sessions: '2 days in a row',
     hours: '2 × 5 hrs',
   },
   7: {
-    label: 'Stage VII — Full Reconstruction',
-    desc: 'Maximal donor mapping (scalp + optional beard grafts) for natural framing & coverage.',
+    label: 'Stage VII: most of the top',
+    desc: 'Donor hair is limited at this stage, so the doctor first checks how much can safely be moved.',
     graftsMin: 5000,
     graftsMax: 6000,
-    sessions: '2 Staged Sessions',
-    hours: 'Custom Surgical Plan',
+    sessions: '2 sessions, months apart',
+    hours: 'hours set by the surgeon',
   },
 };
 
 const TECHNIQUE_RATE_PER_GRAFT: Record<HairTechnique, { name: string; minRate: number; maxRate: number; recovery: string }> = {
   'sapphire-fue': {
-    name: 'Sapphire Blade FUE',
+    name: 'Sapphire FUE',
     minRate: 58,
     maxRate: 72,
-    recovery: '4 – 5 days desk-ready',
+    recovery: '4 – 5 days off work',
   },
   'dhi-micro': {
-    name: 'DHI Choi Pen Implanter',
+    name: 'DHI with Choi pen',
     minRate: 72,
     maxRate: 90,
-    recovery: '3 – 4 days (No-Shave option)',
+    recovery: '3 – 4 days off work',
   },
   'hybrid-prp': {
-    name: 'Sapphire FUE + Swiss Exosome PRP',
+    name: 'Sapphire FUE with PRP',
     minRate: 68,
     maxRate: 85,
-    recovery: '3 – 4 days accelerated healing',
+    recovery: '4 – 5 days off work',
   },
 };
 
@@ -118,8 +118,9 @@ export function calculateHairGraftPlan(input: HairPlanInput): HairPlanResult {
   const densityMultiplier = input.density === 'high-density' ? 1.15 : 1.0;
 
   if (input.stage === 1) {
-    const minPkr = 45000;
-    const maxPkr = 95000;
+    // Three visits at the price on the PRP card
+    const minPkr = 28000 * 3;
+    const maxPkr = 55000 * 3;
     return {
       stageLabel: base.label,
       stageDescription: base.desc,
@@ -127,13 +128,13 @@ export function calculateHairGraftPlan(input: HairPlanInput): HairPlanResult {
       graftsMax: 800,
       sessionsLabel: base.sessions,
       durationHours: base.hours,
-      recoveryDays: 'Zero downtime',
-      visibleGrowthMonths: '6 – 10 weeks thickening',
+      recoveryDays: 'no downtime',
+      visibleGrowthMonths: 'Judged after 3 to 6 months',
       priceMinPKR: minPkr,
       priceMaxPKR: maxPkr,
       priceRangeLabel: formatPKRRange(minPkr, maxPkr),
-      techniqueName: 'Regenerative PRP + Exosomes',
-      summaryForBooking: `Hair Assessment: ${base.label} — Regenerative PRP/Exosome density plan (${formatPKRRange(minPkr, maxPkr)})`,
+      techniqueName: 'PRP / GFC sessions',
+      summaryForBooking: `Hair Assessment: ${base.label}, PRP / GFC, 3 visits (${formatPKRRange(minPkr, maxPkr)})`,
     };
   }
 
@@ -151,7 +152,7 @@ export function calculateHairGraftPlan(input: HairPlanInput): HairPlanResult {
     sessionsLabel: base.sessions,
     durationHours: base.hours,
     recoveryDays: tech.recovery,
-    visibleGrowthMonths: 'Month 4 sprout · Month 9–12 full density',
+    visibleGrowthMonths: 'New hair from month 4, full growth in 9 to 12 months',
     priceMinPKR,
     priceMaxPKR,
     priceRangeLabel,
@@ -186,54 +187,54 @@ export interface SkinProtocolResult {
 
 const SKIN_PROTOCOLS: Record<SkinConcern, Omit<SkinProtocolResult, 'priceRangeLabel' | 'summaryForBooking'>> = {
   'glass-glow': {
-    protocolName: 'HydraFacial MD + Cryo-Peptide Glass Glow',
-    clinicalSummary: 'Vortex hydro-dermabrasion paired with medical hyaluronic & copper-peptide infusion for instant translucent luminosity.',
-    sessions: '1 Signature Session (Monthly maintenance)',
-    downtime: 'Zero downtime — Event ready immediately',
-    firstResultTiming: 'Instant visible radiance',
+    protocolName: 'HydraFacial',
+    clinicalSummary: 'Deep cleansing, a gentle peel and a hydrating serum. Skin looks fresher the same day.',
+    sessions: '1 session, monthly if you like it',
+    downtime: 'No downtime',
+    firstResultTiming: 'Same day',
     priceMinPKR: 18000,
     priceMaxPKR: 28000,
-    includedSteps: ['VISIA 3D Skin Scan', 'Vortex Extraction', 'Peptide Glass-Skin Mask', 'LED Dermal Phototherapy'],
+    includedSteps: ['Skin scan', 'Deep cleansing', 'Peptide mask', 'LED light'],
   },
   pigmentation: {
-    protocolName: 'PicoSure Pro Laser + Tranexamic Meso-Bright',
-    clinicalSummary: 'Picosecond pressure-wave laser breaks stubborn melasma & sun spots safely on South Asian skin tones without thermal burn.',
-    sessions: '3 – 4 Sessions (3 weeks apart)',
-    downtime: '2 – 4 hrs mild warmth only',
-    firstResultTiming: 'Visible clarity after Session 1',
+    protocolName: 'PicoSure Pro laser',
+    clinicalSummary: 'Very short laser pulses for melasma, sun spots and acne marks. A patch test comes first.',
+    sessions: '3 – 4 sessions, 3 weeks apart',
+    downtime: '2 – 4 hrs mild flush',
+    firstResultTiming: 'Builds over 2 to 3 sessions',
     priceMinPKR: 25000,
     priceMaxPKR: 42000,
-    includedSteps: ['Melanin Depth Mapping', 'PicoSure Toning Pass', 'Medical Cooling Veil', 'SPF 50+ Clinical Barrier'],
+    includedSteps: ['Skin scan', 'Patch test', 'Laser session', 'Cooling mask and SPF 50'],
   },
   'acne-scars': {
-    protocolName: 'Morpheus8 RF Microneedling + Exosome Infusion',
-    clinicalSummary: 'Fractional gold-plated RF needles remodel deep pitted acne scars and tighten enlarged pores from the dermis up.',
-    sessions: '3 Sessions (4 weeks apart)',
-    downtime: '24 – 36 hrs mild pinkness',
-    firstResultTiming: 'Progressive smoothing over 4 – 8 weeks',
+    protocolName: 'Morpheus8 RF microneedling',
+    clinicalSummary: 'Fine needles with radiofrequency heat, for pitted acne scars and large pores.',
+    sessions: '3 sessions, 4 weeks apart',
+    downtime: '24 – 36 hrs pinkness',
+    firstResultTiming: 'Builds over 4 – 8 weeks',
     priceMinPKR: 38000,
     priceMaxPKR: 58000,
-    includedSteps: ['Topical Swiss Numbing', 'Gold-Tip Fractional RF', 'Pure Regenerative Exosomes', 'Post-Care Recovery Kit'],
+    includedSteps: ['Skin scan', 'Numbing cream', 'RF microneedling', 'Aftercare kit'],
   },
   'anti-aging': {
-    protocolName: 'HIFU Ultraformer Lift + Profhilo Bio-Remodeling',
-    clinicalSummary: 'Non-surgical SMAS ultrasound lifting combined with pure hyaluronic bio-remodeling for sculpted jawline and natural elasticity.',
-    sessions: '1 Lift + 2 Bio-Remodeling Visits',
-    downtime: 'Zero visible downtime',
-    firstResultTiming: 'Immediate firming · Peak lift at 8 weeks',
+    protocolName: 'HIFU lift with Profhilo',
+    clinicalSummary: 'Ultrasound tightens the deeper skin along the jaw, and Profhilo injections add hydration.',
+    sessions: '1 lift and 2 Profhilo visits',
+    downtime: 'Mild swelling, 1 – 2 days',
+    firstResultTiming: 'Best at around 8 weeks',
     priceMinPKR: 65000,
     priceMaxPKR: 115000,
-    includedSteps: ['Facial Vector Mapping', 'Ultraformer MPT Sculpt', 'Profhilo BAP Micro-Infusion', '6-Week Physician Review'],
+    includedSteps: ['Face assessment', 'HIFU lift', 'Profhilo, 2 visits', 'Review at 6 weeks'],
   },
   'laser-hair': {
-    protocolName: 'Candela GentleMax Pro Dual-Wavelength Laser',
-    clinicalSummary: 'FDA-cleared Alexandrite + Nd:YAG laser with Dynamic Cryogen Cooling engineered specifically for safe, pain-free Pakistani skin tones.',
-    sessions: '6 Sessions (4 – 6 weeks apart)',
-    downtime: 'Zero downtime',
-    firstResultTiming: '60% reduction by Session 3',
+    protocolName: 'GentleMax Pro laser hair removal',
+    clinicalSummary: 'Two laser wavelengths with a cooling spray, set for your skin tone. Price depends on the area.',
+    sessions: 'Usually 6 sessions, 4 – 6 weeks apart',
+    downtime: 'No downtime',
+    firstResultTiming: 'Hair gets finer session by session',
     priceMinPKR: 15000,
     priceMaxPKR: 45000,
-    includedSteps: ['Fitzpatrick Skin Typing', 'Cryo-Cooled Laser Pass', 'Aloe-Ceramide Calm Gel', 'Complimentary Touch-Up Guarantee'],
+    includedSteps: ['Skin tone check', 'Patch test', 'Laser with cooling', 'Calming gel'],
   },
 };
 
@@ -241,10 +242,10 @@ export function calculateSkinProtocol(input: SkinProtocolInput): SkinProtocolRes
   const base = SKIN_PROTOCOLS[input.concern];
   const sensitivityNote =
     input.sensitivity === 'sensitive'
-      ? 'Gentle low-fluence settings & barrier-first calming veil applied.'
+      ? 'For sensitive skin we use lower settings and add a calming mask.'
       : input.sensitivity === 'oily-acne'
-        ? 'Sebum-regulating salicylic & blue-LED antibacterial step included.'
-        : 'Standard full-efficacy clinical calibration applied.';
+        ? 'For oily skin we add a salicylic step and blue LED light.'
+        : 'Standard settings suit your skin type.';
 
   const priceRangeLabel = formatPKRRange(base.priceMinPKR, base.priceMaxPKR);
 
@@ -252,7 +253,7 @@ export function calculateSkinProtocol(input: SkinProtocolInput): SkinProtocolRes
     ...base,
     clinicalSummary: `${base.clinicalSummary} ${sensitivityNote}`,
     priceRangeLabel,
-    summaryForBooking: `Skin Protocol: ${base.protocolName} (${input.sensitivity} skin) — ${priceRangeLabel}`,
+    summaryForBooking: `Skin treatment: ${base.protocolName}, ${input.sensitivity} skin (${priceRangeLabel})`,
   };
 }
 
@@ -283,9 +284,9 @@ export interface SmilePlanResult {
 }
 
 const SHADE_LABELS: Record<SmileShade, string> = {
-  'natural-pearl': 'BL4 / A1 — Natural Enamel Translucency',
-  'swiss-bright': 'BL3 — Refined Camera-Ready Bright',
-  'editorial-white': 'BL2 — High-Luminance Cosmetic Bright',
+  'natural-pearl': 'BL4, close to natural enamel',
+  'swiss-bright': 'BL3, bright',
+  'editorial-white': 'BL2, very bright',
 };
 
 export function calculateSmilePlan(input: SmilePlanInput): SmilePlanResult {
@@ -298,16 +299,16 @@ export function calculateSmilePlan(input: SmilePlanInput): SmilePlanResult {
       const max = Math.round((340000 * archMultiplier) / 5000) * 5000;
       const range = formatPKRRange(min, max);
       return {
-        treatmentTitle: `Ultra-Thin Swiss E.max Porcelain Veneers (${input.arch === 'both' ? 'Upper + Lower' : 'Upper 8'})`,
-        clinicalApproach: '3D Digital Smile Design mock-up lets you test-drive your new smile before a single millimeter of enamel is touched.',
-        visitsRequired: '2 – 3 Visits',
-        totalTimeline: '7 – 10 Days total',
-        warranty: '10-Year Ceramic Structural Warranty',
+        treatmentTitle: `E.max porcelain veneers (${input.arch === 'both' ? 'upper and lower' : '8 upper teeth'})`,
+        clinicalApproach: 'You see the new smile on a 3D scan and wear a trial version before any tooth is prepared.',
+        visitsRequired: '2 – 3 visits',
+        totalTimeline: '7 – 10 days',
+        warranty: 'Warranty terms given in writing',
         shadeLabel,
         priceMinPKR: min,
         priceMaxPKR: max,
         priceRangeLabel: range,
-        summaryForBooking: `Dental Smile Plan: E.max Porcelain Veneers (${input.arch}, ${input.shade}) — ${range}`,
+        summaryForBooking: `Smile plan: E.max veneers, ${input.arch === 'both' ? 'upper and lower' : 'upper'}, ${input.shade} (${range})`,
       };
     }
     case 'aligners': {
@@ -315,16 +316,16 @@ export function calculateSmilePlan(input: SmilePlanInput): SmilePlanResult {
       const max = Math.round((310000 * (input.arch === 'both' ? 1.35 : 1)) / 5000) * 5000;
       const range = formatPKRRange(min, max);
       return {
-        treatmentTitle: '3D Digital Invisible Clear Aligners',
-        clinicalApproach: 'iTero intraoral 3D scan (zero messy putty) with week-by-week digital tooth-movement simulation.',
-        visitsRequired: 'Check-in every 6 weeks',
-        totalTimeline: '5 – 11 Months',
-        warranty: 'Free Retainer Set + Whitening Polish',
+        treatmentTitle: 'Clear aligners',
+        clinicalApproach: 'A 3D scan replaces the putty mould, and you see how the teeth will move week by week.',
+        visitsRequired: 'a check every 6 weeks',
+        totalTimeline: '5 – 11 months',
+        warranty: 'Retainers included',
         shadeLabel,
         priceMinPKR: min,
         priceMaxPKR: max,
         priceRangeLabel: range,
-        summaryForBooking: `Dental Smile Plan: Invisible Clear Aligners (${input.arch}) — ${range}`,
+        summaryForBooking: `Smile plan: clear aligners, ${input.arch === 'both' ? 'upper and lower' : 'upper'} (${range})`,
       };
     }
     case 'whitening': {
@@ -332,16 +333,16 @@ export function calculateSmilePlan(input: SmilePlanInput): SmilePlanResult {
       const max = 45000;
       const range = formatPKRRange(min, max);
       return {
-        treatmentTitle: 'Philips Zoom! LED Laser Whitening + Enamel Shield',
-        clinicalApproach: 'Desensitizing nano-hydroxyapatite primer followed by 45-minute cold-LED clinical lift up to 6 shades brighter.',
-        visitsRequired: '1 Single Visit',
-        totalTimeline: '60 Minutes',
-        warranty: 'Zero-Sensitivity Guarantee + Home Touch-Up',
+        treatmentTitle: 'Philips Zoom whitening',
+        clinicalApproach: 'A gel for sensitive teeth first, then whitening gel under an LED lamp.',
+        visitsRequired: '1 visit',
+        totalTimeline: '60 minutes',
+        warranty: 'Take-home touch-up pen included',
         shadeLabel,
         priceMinPKR: min,
         priceMaxPKR: max,
         priceRangeLabel: range,
-        summaryForBooking: `Dental Smile Plan: Philips Zoom Laser Whitening (${input.shade}) — ${range}`,
+        summaryForBooking: `Smile plan: Philips Zoom whitening (${range})`,
       };
     }
     case 'implants': {
@@ -349,16 +350,16 @@ export function calculateSmilePlan(input: SmilePlanInput): SmilePlanResult {
       const max = Math.round((185000 * (input.arch === 'both' ? 1.9 : 1)) / 5000) * 5000;
       const range = formatPKRRange(min, max);
       return {
-        treatmentTitle: 'Swiss Straumann Guided Zirconia Dental Implants',
-        clinicalApproach: 'CBCT 3D bone-guided keyhole placement with biocompatible titanium fixture and custom-milled porcelain crown.',
-        visitsRequired: '2 Clinical Phases',
-        totalTimeline: 'Immediate temp · Final crown at 8–12 wks',
-        warranty: 'Lifetime Swiss Fixture Warranty',
+        treatmentTitle: `Straumann implant (${input.arch === 'both' ? '2 teeth' : '1 tooth'})`,
+        clinicalApproach: 'A 3D bone scan guides the titanium root, and a ceramic crown goes on once it has healed.',
+        visitsRequired: '2 stages',
+        totalTimeline: 'Final crown after 8 – 12 weeks',
+        warranty: 'Warranty terms given in writing',
         shadeLabel,
         priceMinPKR: min,
         priceMaxPKR: max,
         priceRangeLabel: range,
-        summaryForBooking: `Dental Smile Plan: Swiss Straumann Implants (${input.arch}) — ${range}`,
+        summaryForBooking: `Smile plan: Straumann implant, ${input.arch === 'both' ? '2 teeth' : '1 tooth'} (${range})`,
       };
     }
   }

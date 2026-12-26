@@ -18,7 +18,7 @@ const WING_ICONS: Record<WingId, typeof Sparkles> = {
 
 const MOBILE_WING_LABELS: Record<WingId, string> = {
   skin: 'Skin & Laser',
-  hair: 'Hair FUE',
+  hair: 'Hair',
   dental: 'Dental',
 };
 
@@ -49,7 +49,7 @@ export function ClinicHeader({
                 AURELIA
               </span>
               <span className="mt-0.5 block font-mono-tabular text-[10px] uppercase tracking-[0.18em] text-[#6C706D]">
-                Islamabad · Dubai
+                Islamabad
               </span>
             </div>
           </a>
@@ -91,13 +91,13 @@ export function ClinicHeader({
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-6 text-sm font-medium text-[#4E524F] xl:flex">
               <a href="#results" className="transition-colors hover:text-[#141514]">
-                Results
+                Before and after
               </a>
               <a href="#estimator" className="transition-colors hover:text-[#141514]">
-                Estimator
+                Calculator
               </a>
               <a href="#treatments" className="transition-colors hover:text-[#141514]">
-                Protocols
+                Treatments
               </a>
             </div>
 
@@ -107,7 +107,7 @@ export function ClinicHeader({
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#141514] px-4 py-2.5 text-sm font-medium text-[#FAF8F5] shadow-sm transition-transform hover:bg-[#262826] active:scale-[0.98] sm:px-5"
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />
-              <span>Book Visit</span>
+              <span>Book a visit</span>
             </button>
           </div>
         </div>

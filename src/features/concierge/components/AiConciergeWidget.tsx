@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Bot, Send, Sparkles, X } from 'lucide-react';
+import { ArrowRight, MessageCircle, Send, X } from 'lucide-react';
 import type { WingId } from '@/features/clinic-wings/types/clinic.types';
 import { WINGS } from '@/features/clinic-wings/data/clinicData';
 import {
   createGreetingMessage,
+  createUserMessage,
   generateConciergeReply,
   WING_QUICK_PROMPTS,
   type ConciergeMessage,
@@ -15,8 +16,8 @@ interface AiConciergeWidgetProps {
   readonly activeWing: WingId;
   readonly open: boolean;
   readonly onToggle: (open: boolean) => void;
-  readonly onTriggerBooking: (note?: string) => void;
-  readonly onTriggerEstimator: () => void;
+  readonly onTriggerBooking: (wing: WingId, note: string) => void;
+  readonly onTriggerEstimator: (wing: WingId) => void;
 }
 
 export function AiConciergeWidget({
@@ -41,20 +42,16 @@ export function AiConciergeWidget({
 
   useEffect(() => {
     if (open) {
-      endRef.current?.scrollIntoView({ behavior: 'smooth' });
+      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }, [messages, open]);
 
   const sendMessage = (text: string) => {
     const clean = text.trim();
     if (!clean) return;
-    const userMsg: ConciergeMessage = {
-      id: `user-${Date.now()}`,
-      sender: 'user',
-      text: clean,
-    };
-    const reply = generateConciergeReply(clean, activeWing);
-    setMessages((prev) => [...prev, userMsg, reply]);
+    const lastTopic = messages.filter((m) => m.sender === 'assistant').at(-1)?.topic;
+    const reply = generateConciergeReply(clean, activeWing, lastTopic);
+    setMessages([...messages, createUserMessage(clean), reply]);
     setDraft('');
   };
 
@@ -65,16 +62,16 @@ export function AiConciergeWidget({
         <button
           type="button"
           onClick={() => onToggle(true)}
-          aria-label="Open Aurelia AI Clinic Concierge"
+          aria-label="Open the clinic assistant"
           className="fixed bottom-6 right-6 z-40 hidden min-h-[54px] items-center gap-2.5 rounded-full bg-[#141514] px-5 py-3 text-sm font-semibold text-white shadow-2xl transition-transform hover:scale-[1.03] active:scale-[0.98] md:inline-flex"
         >
           <span
             className="flex h-7 w-7 items-center justify-center rounded-full text-white"
             style={{ backgroundColor: 'var(--wing-accent)' }}
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
-          <span>AI Clinic Concierge</span>
+          <span>Ask the clinic</span>
         </button>
       )}
 
@@ -86,7 +83,7 @@ export function AiConciergeWidget({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.96 }}
             transition={SPRING_SHEET}
-            aria-label="Aurelia AI Clinic Concierge"
+            aria-label="Aurelia clinic assistant"
             className="fixed bottom-20 right-3 left-3 z-50 flex max-h-[74dvh] flex-col overflow-hidden rounded-[28px] border border-black/12 bg-[#FAF8F5] shadow-2xl sm:left-auto sm:bottom-6 sm:right-6 sm:w-[390px]"
           >
             {/* Header */}
@@ -96,20 +93,20 @@ export function AiConciergeWidget({
                   className="flex h-10 w-10 items-center justify-center rounded-2xl text-white"
                   style={{ backgroundColor: 'var(--wing-accent)' }}
                 >
-                  <Bot className="h-5 w-5" aria-hidden="true" />
+                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold">Aurelia AI Concierge</p>
+                  <p className="text-sm font-semibold">Aurelia assistant</p>
                   <p className="flex items-center gap-1.5 text-[11px] text-white/70">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    <span>{WINGS[activeWing].shortLabel} Assistant · Instant Reply</span>
+                    <span>{WINGS[activeWing].shortLabel} · English or Roman Urdu</span>
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onToggle(false)}
-                aria-label="Close AI Concierge"
+                aria-label="Close the assistant"
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -126,7 +123,7 @@ export function AiConciergeWidget({
                   }`}
                 >
                   <div
-                    className={`max-w-[86%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                    className={`max-w-[86%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                       msg.sender === 'user'
                         ? 'rounded-br-sm bg-[#141514] text-white'
                         : 'rounded-bl-sm border border-black/8 bg-white text-[#141514] shadow-2xs'
@@ -134,21 +131,22 @@ export function AiConciergeWidget({
                   >
                     {msg.text}
                   </div>
-                  {msg.actionCta && (
+                  {msg.action && (
                     <button
                       type="button"
                       onClick={() => {
+                        if (!msg.action) return;
                         onToggle(false);
-                        if (msg.actionCta?.intent === 'estimator') {
-                          onTriggerEstimator();
+                        if (msg.action.intent === 'estimator') {
+                          onTriggerEstimator(msg.action.wing);
                         } else {
-                          onTriggerBooking('Requested via AI Clinic Concierge');
+                          onTriggerBooking(msg.action.wing, 'Asked in the website chat');
                         }
                       }}
                       className="mt-2 inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-white shadow-xs transition-transform active:scale-95"
                       style={{ backgroundColor: 'var(--wing-accent)' }}
                     >
-                      <span>{msg.actionCta.label}</span>
+                      <span>{msg.action.label}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   )}
@@ -158,7 +156,7 @@ export function AiConciergeWidget({
             </div>
 
             {/* Wing-Contextual Quick Prompts */}
-            <div className="flex gap-1.5 overflow-x-auto border-t border-black/8 bg-white/80 px-4 py-2.5">
+            <div className="flex shrink-0 gap-1.5 overflow-x-auto border-t border-black/8 bg-white/80 px-4 py-2.5">
               {WING_QUICK_PROMPTS[activeWing].map((prompt) => (
                 <button
                   key={prompt}
@@ -183,7 +181,8 @@ export function AiConciergeWidget({
                 type="text"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Ask about grafts, veneers, prices..."
+                placeholder="Ask about prices, time, recovery..."
+                aria-label="Your question"
                 className="min-h-[44px] flex-1 rounded-full bg-[#FAF8F5] px-4 text-sm text-[#141514] outline-none placeholder:text-[#6C706D]"
               />
               <button
