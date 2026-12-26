@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Metric-Adjusted System Fallbacks (Zero CLS Font Swap)
+   ========================================================================== */
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia'), local('Times New Roman');
+  size-adjust: 101%;
+  ascent-override: 94%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Jakarta Fallback';
+  src: local('Segoe UI'), local('Arial');
+  size-adjust: 100%;
+  ascent-override: 95%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+/* ==========================================================================
+   Design Tokens & Dynamic 3-Wing Clinical Palette
+   ========================================================================== */
+:root {
+  --font-serif: 'Newsreader', 'Newsreader Fallback', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', 'Jakarta Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --surface-canvas: #FAF8F5;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F3EFE9;
+  --surface-dark: #121413;
+  --ink-primary: #141514;
+  --ink-secondary: #4E524F;
+  --ink-muted: #6C706D;
+  --border-hairline: rgba(20, 21, 20, 0.09);
+
+  /* Default Wing Accent: Skin & Aesthetic (Warm Champagne Gold) */
+  --wing-accent: #9E7435;
+  --wing-accent-bright: #C69C57;
+  --wing-accent-soft: #F7EFE2;
+  --wing-accent-tint: rgba(158, 116, 53, 0.14);
+  --wing-glow: rgba(198, 156, 87, 0.24);
+}
+
+[data-wing='hair'] {
+  /* Wing Accent: Hair Restoration (Clinical Emerald) */
+  --wing-accent: #185D47;
+  --wing-accent-bright: #288164;
+  --wing-accent-soft: #E8F4EF;
+  --wing-accent-tint: rgba(24, 93, 71, 0.13);
+  --wing-glow: rgba(40, 129, 100, 0.22);
+}
+
+[data-wing='dental'] {
+  /* Wing Accent: Cosmetic Dental (Swiss Sapphire Slate) */
+  --wing-accent: #1C5673;
+  --wing-accent-bright: #2F7A9F;
+  --wing-accent-soft: #E8F3F8;
+  --wing-accent-tint: rgba(28, 86, 115, 0.13);
+  --wing-glow: rgba(47, 122, 159, 0.22);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+    letter-spacing: -0.022em;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ==========================================================================
+   2.5D Spatial Depth & Glassmorphism (Pure GPU Transform Compositing)
+   ========================================================================== */
+.stage-25d {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.plane-25d {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.glass-clinical {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 12px 32px -12px rgba(20, 21, 20, 0.12),
+    0 2px 6px rgba(20, 21, 20, 0.04);
+}
+
+.glass-obsidian {
+  background: rgba(18, 20, 19, 0.84);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Subtle ambient architectural grain (zero CPU cost) */
+.bg-clinic-radial {
+  background-image:
+    radial-gradient(60% 50% at 80% 10%, var(--wing-glow), transparent 72%),
+    radial-gradient(50% 40% at 10% 90%, rgba(20, 21, 20, 0.04), transparent 70%);
+  transition: background-image 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Custom Range Slider (Touch-friendly 44px target for Norwood & Dental controls) */
+input[type='range'].clinic-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].clinic-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(20, 21, 20, 0.12);
+}
+
+input[type='range'].clinic-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border-radius: 9999px;
+  background: var(--wing-accent);
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(20, 21, 20, 0.25);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+input[type='range'].clinic-slider:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+input[type='range'].clinic-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(20, 21, 20, 0.12);
+}
+
+input[type='range'].clinic-slider::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--wing-accent);
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(20, 21, 20, 0.25);
+}
+
+/* Safe-area spacing for mobile bottom dock */
+.pb-safe-dock {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
+
+/* Container query utility for autonomous treatment cards */
+.card-container {
+  container-type: inline-size;
+}
+
+/* Accessibility: Strict Reduced Motion Compliance */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
