@@ -7,9 +7,11 @@ import {
   createGreetingMessage,
   createUserMessage,
   generateConciergeReply,
+  hasFixedReply,
   WING_QUICK_PROMPTS,
   type ConciergeMessage,
 } from '../logic/concierge.logic';
+import { askAssistant } from '../logic/assistantApi';
 import { SPRING_SHEET } from '@/lib/motion';
 
 interface AiConciergeWidgetProps {
@@ -31,6 +33,7 @@ export function AiConciergeWidget({
     createGreetingMessage(activeWing),
   ]);
   const [draft, setDraft] = useState<string>('');
+  const [thinking, setThinking] = useState<boolean>(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   // Refresh greeting smoothly when wing switches if conversation hasn't started
@@ -44,20 +47,29 @@ export function AiConciergeWidget({
     if (open) {
       endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-  }, [messages, open]);
+  }, [messages, open, thinking]);
 
-  const sendMessage = (text: string) => {
-    const clean = text.trim();
-    if (!clean) return;
+  const sendMessage = async (text: string) => {
+    const clean = text.trim().slice(0, 400);
+    if (!clean || thinking) return;
     const lastTopic = messages.filter((m) => m.sender === 'assistant').at(-1)?.topic;
-    const reply = generateConciergeReply(clean, activeWing, lastTopic);
-    setMessages([...messages, createUserMessage(clean), reply]);
+    const asked = [...messages, createUserMessage(clean)];
+    const fixed = generateConciergeReply(clean, activeWing, lastTopic);
     setDraft('');
+    if (hasFixedReply(clean)) {
+      setMessages([...asked, fixed]);
+      return;
+    }
+    setMessages(asked);
+    setThinking(true);
+    const reply = await askAssistant(asked, activeWing).catch(() => fixed);
+    setMessages([...asked, reply]);
+    setThinking(false);
   };
 
   return (
     <>
-      {/* Desktop Floating Pill Trigger (hidden on mobile because MobileBottomDock holds AI Guide) */}
+      {/* Desktop Floating Pill Trigger (on a phone the bottom dock opens the chat) */}
       {!open && (
         <button
           type="button"
@@ -71,7 +83,7 @@ export function AiConciergeWidget({
           >
             <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
-          <span>Ask the clinic</span>
+          <span>Ask our AI assistant</span>
         </button>
       )}
 
@@ -96,7 +108,7 @@ export function AiConciergeWidget({
                   <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold">Aurelia assistant</p>
+                  <p className="text-sm font-semibold">Aurelia AI assistant</p>
                   <p className="flex items-center gap-1.5 text-[11px] text-white/70">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                     <span>{WINGS[activeWing].shortLabel} · English or Roman Urdu</span>
@@ -114,7 +126,7 @@ export function AiConciergeWidget({
             </div>
 
             {/* Messages Thread */}
-            <div className="flex-1 space-y-3 overflow-y-auto p-4">
+            <div className="flex-1 space-y-3 overflow-y-auto p-4" role="log" aria-live="polite">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -152,6 +164,21 @@ export function AiConciergeWidget({
                   )}
                 </div>
               ))}
+              {thinking && (
+                <div
+                  className="flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-sm border border-black/8 bg-white px-4 py-4 shadow-2xs"
+                  role="status"
+                  aria-label="The assistant is writing"
+                >
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className="h-2 w-2 animate-pulse rounded-full bg-[#141514]/45"
+                      style={{ animationDelay: `${i * 180}ms` }}
+                    />
+                  ))}
+                </div>
+              )}
               <div ref={endRef} />
             </div>
 
@@ -161,7 +188,8 @@ export function AiConciergeWidget({
                 <button
                   key={prompt}
                   type="button"
-                  onClick={() => sendMessage(prompt)}
+                  onClick={() => void sendMessage(prompt)}
+                  disabled={thinking}
                   className="shrink-0 rounded-full border border-black/10 bg-[#FAF8F5] px-3 py-1.5 text-[11px] font-medium text-[#141514] transition-colors hover:border-black/25"
                 >
                   {prompt}
@@ -173,9 +201,9 @@ export function AiConciergeWidget({
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                sendMessage(draft);
+                void sendMessage(draft);
               }}
-              className="flex items-center gap-2 border-t border-black/8 bg-white p-3"
+              className="flex items-center gap-2 border-t border-black/8 bg-white px-3 pt-3"
             >
               <input
                 type="text"
@@ -183,6 +211,7 @@ export function AiConciergeWidget({
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Ask about prices, time, recovery..."
                 aria-label="Your question"
+                maxLength={400}
                 className="min-h-[44px] flex-1 rounded-full bg-[#FAF8F5] px-4 text-sm text-[#141514] outline-none placeholder:text-[#6C706D]"
               />
               <button
@@ -194,6 +223,9 @@ export function AiConciergeWidget({
                 <Send className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
+            <p className="shrink-0 bg-white px-5 pb-3 pt-2 text-center text-[11px] leading-snug text-[#5E625F]">
+              AI can make mistakes; the doctor confirms everything. Please leave out personal details.
+            </p>
           </motion.aside>
         )}
       </AnimatePresence>

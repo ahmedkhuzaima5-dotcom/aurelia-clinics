@@ -3,9 +3,9 @@ import type { TreatmentItem, WingId } from '@/features/clinic-wings/types/clinic
 import { formatPKRRange } from '@/lib/format';
 
 /**
- * Scripted assistant for the demo (no AI, nothing leaves the browser).
- * It works out the topic and the question separately, in English or Roman Urdu,
- * and takes every price from the same list as the treatment cards.
+ * The fixed replies of the assistant. The AI (assistantApi.ts) answers most questions;
+ * a toothache and a plain price question are always answered from here, and so is
+ * everything else when the AI cannot be reached. Prices come from the treatment cards.
  */
 export type Lang = 'en' | 'ur';
 
@@ -240,8 +240,8 @@ const PAIN: Record<TreatmentItem['comfortLevel'], Record<Lang, string>> = {
 };
 
 export const WING_QUICK_PROMPTS: Record<WingId, readonly string[]> = {
-  skin: ['Laser hair removal price?', 'Jhaiyan kaise khatam hongi?', 'Is laser safe for darker skin?'],
-  hair: ['Transplant kitne ka hai?', 'FUE or DHI, which is better?', 'Is it painful?'],
+  skin: ['Shaadi 3 hafte mein hai, kya karwaun?', 'Laser hair removal price?', 'Is laser safe for darker skin?'],
+  hair: ['Transplant kitne ka hai?', 'Baad mein gym kab ja sakta hoon?', 'FUE or DHI, which is better?'],
   dental: ['Mere daant mein dard hai', 'Veneers price?', 'How long do aligners take?'],
 };
 
@@ -250,6 +250,17 @@ const nextId = () => `msg-${(counter += 1)}`;
 
 export function createUserMessage(text: string): ConciergeMessage {
   return { id: nextId(), sender: 'user', text };
+}
+
+/** An answer from the AI, with the same buttons as the fixed replies, in the language it answered in. */
+export function createAssistantMessage(
+  text: string,
+  intent: ConciergeAction['intent'] | undefined,
+  wing: WingId,
+): ConciergeMessage {
+  const lang = detectLang(text.toLowerCase());
+  const label = intent === 'book' ? BOOK[lang] : ESTIMATE[lang];
+  return { id: nextId(), sender: 'assistant', text, action: intent && { label, intent, wing } };
 }
 
 export function createGreetingMessage(wing: WingId): ConciergeMessage {
@@ -261,8 +272,24 @@ export function createGreetingMessage(wing: WingId): ConciergeMessage {
   return {
     id: nextId(),
     sender: 'assistant',
-    text: `Assalam-o-Alaikum! Ask me about ${names[wing]}: price, time, recovery or an appointment. English ya Roman Urdu, dono theek hain.`,
+    text: `Assalam-o-Alaikum! I am the AI assistant. Ask me about ${names[wing]}: price, time, recovery or an appointment. English ya Roman Urdu, dono theek hain.`,
   };
+}
+
+const normalise = (input: string) =>
+  input.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
+
+/** Tooth pain is a patient in trouble, not a question about how much a treatment hurts. */
+const isToothache = (q: string) =>
+  TOOTH.test(q) && ACHE.test(q) && !/implant|veneer|aligner|whiten|brace|invisalign/.test(q);
+
+/** Questions the AI never gets: a toothache, and a short price question about one treatment. */
+export function hasFixedReply(input: string): boolean {
+  const q = normalise(input);
+  if (isToothache(q)) return true;
+  const topics = TOPIC_ORDER.filter((id) => TOPICS[id].match.test(q));
+  const question = QUESTIONS.find(([, re]) => re.test(q))?.[0];
+  return topics.length === 1 && question === 'price' && q.split(' ').length <= 6;
 }
 
 export function generateConciergeReply(
@@ -270,7 +297,7 @@ export function generateConciergeReply(
   activeWing: WingId,
   lastTopic?: TopicId,
 ): ConciergeMessage {
-  const q = input.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const q = normalise(input);
   const lang = detectLang(q);
   const say = (en: string, ur: string) => (lang === 'ur' ? ur : en);
   const reply = (text: string, action?: ConciergeAction, topic?: TopicId): ConciergeMessage => ({
@@ -292,9 +319,7 @@ export function generateConciergeReply(
   const named = TOPIC_ORDER.find((id) => TOPICS[id].match.test(q));
   const question = QUESTIONS.find(([, re]) => re.test(q))?.[0];
 
-  // Tooth pain is a patient in trouble, not a question about how much a treatment hurts.
-  const treatmentNamed = named && ['veneers', 'aligners', 'whitening', 'implants'].includes(named);
-  if (TOOTH.test(q) && ACHE.test(q) && !treatmentNamed) {
+  if (isToothache(q)) {
     return reply(
       say(
         'Sorry to hear that. A dentist should look at it soon, so please pick the earliest time. If your face is swollen, or you have a fever or trouble swallowing, go to a hospital emergency department now.',
