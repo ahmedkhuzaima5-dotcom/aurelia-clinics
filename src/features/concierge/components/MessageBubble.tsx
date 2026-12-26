@@ -48,7 +48,9 @@ interface MessageBubbleProps {
 }
 
 export function MessageBubble({ message, fresh, receipt, onAction }: MessageBubbleProps) {
-  const { sender, text, action } = message;
+  const { sender, action } = message;
+  // A price range stays on one line.
+  const text = message.text.replace(/–(?=\d)/g, '–\u2060');
   const urdu = isUrdu(text);
   const words = text.split(/(\s+)/);
   const wordDelay = Math.min(WORD_MS, WORDS_MS / Math.max(1, words.length / 2));

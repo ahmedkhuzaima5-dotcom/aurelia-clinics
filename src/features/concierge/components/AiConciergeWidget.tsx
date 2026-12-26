@@ -137,8 +137,8 @@ export function AiConciergeWidget({
             dir={urdu ? 'rtl' : 'ltr'}
             className="fixed bottom-20 right-3 left-3 z-50 flex max-h-[74dvh] origin-bottom flex-col overflow-hidden rounded-[28px] border border-black/12 bg-[#FAF8F5] shadow-2xl sm:left-auto sm:bottom-6 sm:right-6 sm:w-[390px] sm:origin-bottom-right"
           >
-            {/* Header */}
-            <div className="flex shrink-0 items-center gap-2.5 bg-[#121413] px-4 py-3.5 text-white">
+            {/* Header: never mirrored, and the window keeps its height, so the switch stays under the finger */}
+            <div dir="ltr" className="flex shrink-0 items-center gap-2.5 bg-[#121413] px-4 py-3.5 text-white">
               <motion.span
                 initial={{ scale: 0.7, rotate: -90 }}
                 animate={{ scale: 1, rotate: 0 }}
@@ -149,15 +149,13 @@ export function AiConciergeWidget({
                 <AssistantMark state={thinking ? 'thinking' : 'idle'} className="h-7 w-7" />
               </motion.span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold" dir="ltr" style={{ textAlign: urdu ? 'right' : 'left' }}>
-                  {copy.title}
-                </p>
-                <p className="flex items-center gap-1.5 text-[11px] text-white/70">
+                <p className="truncate text-sm font-semibold">{copy.title}</p>
+                <p className="flex h-5 items-center gap-1.5 text-[11px] text-white/70">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
                   <span key={lang} className={`lang-in truncate ${font}`}>{copy.wings[activeWing]}</span>
                 </p>
               </div>
-              <div role="group" aria-label="Chat language" dir="ltr" className="flex shrink-0 rounded-full bg-white/10 p-1">
+              <div role="group" aria-label="Chat language" className="flex shrink-0 rounded-full bg-white/10 p-1">
                 {LANGS.map(([id, short, name]) => (
                   <button
                     key={id}
@@ -187,7 +185,7 @@ export function AiConciergeWidget({
             </div>
 
             {/* Messages Thread */}
-            <div className="flex-1 space-y-3 overflow-y-auto overflow-x-hidden p-4" role="log" aria-live="polite">
+            <div className="min-h-[212px] flex-1 space-y-3 overflow-y-auto overflow-x-hidden p-4" role="log" aria-live="polite">
               {messages.map((msg, i) => {
                 const answered = i < messages.length - 1;
                 return (
@@ -227,7 +225,7 @@ export function AiConciergeWidget({
             </div>
 
             {/* Wing-Contextual Quick Prompts */}
-            <div key={lang} className="lang-in flex shrink-0 gap-1.5 overflow-x-auto border-t border-black/8 bg-white/80 px-4 py-2.5">
+            <div key={lang} className="lang-in flex min-h-[54px] shrink-0 items-center gap-1.5 overflow-x-auto border-t border-black/8 bg-white/80 px-4 py-2.5">
               {WING_QUICK_PROMPTS[lang][activeWing].map((prompt) => (
                 <button
                   key={prompt}
@@ -279,7 +277,7 @@ export function AiConciergeWidget({
                 </AnimatePresence>
               </button>
             </form>
-            <p className={`shrink-0 bg-white px-5 pb-3 pt-2 text-center text-balance text-[11px] text-[#5E625F] ${urdu ? 'font-urdu' : 'leading-snug'}`}>
+            <p className={`flex min-h-[58px] shrink-0 items-center justify-center bg-white px-5 pb-2 pt-1 text-center text-balance text-[11px] text-[#5E625F] ${urdu ? 'font-urdu' : 'leading-snug'}`}>
               {copy.note}
             </p>
           </motion.aside>
