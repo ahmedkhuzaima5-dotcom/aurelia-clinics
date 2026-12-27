@@ -16,34 +16,23 @@ export const CHAT_COPY = {
     writing: 'Writing a reply',
     note: 'AI can make mistakes; the doctor confirms everything. Please leave out personal details.',
   },
-  urdu: {
-    label: 'اوریلیا کلینک اسسٹنٹ',
+  roman: {
+    label: 'Aurelia clinic assistant',
     title: 'Aurelia AI',
-    wings: { skin: 'جلد اور لیزر', hair: 'بال', dental: 'دانت' },
-    placeholder: 'قیمت، وقت یا اپائنٹمنٹ کا پوچھیں',
-    question: 'آپ کا سوال',
-    send: 'پیغام بھیجیں',
-    close: 'چیٹ بند کریں',
-    sent: 'بھیج دیا',
-    answered: 'جواب آ گیا',
-    writing: 'جواب لکھا جا رہا ہے',
-    note: 'AI سے غلطی ہو سکتی ہے، ہر بات کی تصدیق ڈاکٹر کرتے ہیں۔ ذاتی معلومات نہ لکھیں۔',
+    wings: { skin: 'Skin, Laser', hair: 'Baal', dental: 'Daant' },
+    placeholder: 'Price ya waqt poochein...',
+    question: 'Aap ka sawal',
+    send: 'Message bhejein',
+    close: 'Chat band karein',
+    sent: 'Bhej diya',
+    answered: 'Jawab aa gaya',
+    writing: 'Jawab likha ja raha hai',
+    note: 'AI se ghalti ho sakti hai, har baat doctor confirm karte hain. Zaati maloomat na likhein.',
   },
 } as const satisfies Record<ChatLang, { readonly wings: Record<WingId, string>; readonly [key: string]: unknown }>;
 
 const KEY = 'aurelia-chat-language';
-const FONT = 'https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&display=swap';
-
-/** The Urdu font is large, so it is only fetched once somebody wants Urdu. */
-export function loadUrduFont(): void {
-  if (document.querySelector(`link[href="${FONT}"]`)) return;
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = FONT;
-  document.head.append(link);
-}
-
-/** The visitor's last choice; on a first visit Urdu when the phone itself is set to Urdu. */
+/** The visitor's last choice; on a first visit Roman Urdu when the phone itself is set to Urdu. */
 export function firstChatLang(): ChatLang {
   let saved: string | null = null;
   try {
@@ -51,8 +40,9 @@ export function firstChatLang(): ChatLang {
   } catch {
     // Storage can be switched off; the chat then starts in the phone's language.
   }
-  if (saved === 'en' || saved === 'urdu') return saved;
-  return navigator.language.toLowerCase().startsWith('ur') ? 'urdu' : 'en';
+  if (saved === 'en' || saved === 'roman') return saved;
+  // 'urdu' is what the switch saved while it still offered Urdu script.
+  return saved === 'urdu' || navigator.language.toLowerCase().startsWith('ur') ? 'roman' : 'en';
 }
 
 export function rememberChatLang(lang: ChatLang): void {

@@ -13,16 +13,16 @@ import {
   type ConciergeMessage,
 } from '../logic/concierge.logic';
 import { askAssistant } from '../logic/assistantApi';
-import { CHAT_COPY, firstChatLang, loadUrduFont, rememberChatLang } from '../logic/chatLanguage';
+import { CHAT_COPY, firstChatLang, rememberChatLang } from '../logic/chatLanguage';
 import { AssistantMark } from './AssistantMark';
 import { AssistantAvatar, MessageBubble } from './MessageBubble';
 import { SPRING_SHEET, SPRING_TACTILE, TRANSITION_WING } from '@/lib/motion';
 
 /** A fixed reply is ready at once; this short pause lets the visitor see their own message land first. */
 const FIXED_REPLY_MS = 650;
-const LANGS: readonly (readonly [ChatLang, string, string])[] = [
-  ['en', 'EN', 'English'],
-  ['urdu', 'اردو', 'اردو'],
+const LANGS: readonly (readonly [ChatLang, string])[] = [
+  ['en', 'English'],
+  ['roman', 'Roman Urdu'],
 ];
 
 interface AiConciergeWidgetProps {
@@ -50,17 +50,11 @@ export function AiConciergeWidget({
   const [firstFresh, setFirstFresh] = useState<number>(Infinity);
   const endRef = useRef<HTMLDivElement>(null);
   const copy = CHAT_COPY[lang];
-  const urdu = lang === 'urdu';
-  const font = urdu ? 'font-urdu' : '';
 
   // A conversation that has not started yet follows the department and the language.
   useEffect(() => {
     setMessages((prev) => (prev.length <= 1 ? [createGreetingMessage(activeWing, lang)] : prev));
   }, [activeWing, lang]);
-
-  useEffect(() => {
-    if (open && urdu) loadUrduFont();
-  }, [open, urdu]);
 
   // What was already said does not move in again when the chat is opened a second time.
   useEffect(() => {
@@ -133,12 +127,11 @@ export function AiConciergeWidget({
             exit={{ opacity: 0, y: 20, scale: 0.96 }}
             transition={SPRING_SHEET}
             aria-label={copy.label}
-            lang={urdu ? 'ur' : 'en'}
-            dir={urdu ? 'rtl' : 'ltr'}
+            lang={lang === 'roman' ? 'ur-Latn' : 'en'}
             className="fixed bottom-20 right-3 left-3 z-50 flex max-h-[74dvh] origin-bottom flex-col overflow-hidden rounded-[28px] border border-black/12 bg-[#FAF8F5] shadow-2xl sm:left-auto sm:bottom-6 sm:right-6 sm:w-[390px] sm:origin-bottom-right"
           >
-            {/* Header: never mirrored, and the window keeps its height, so the switch stays under the finger */}
-            <div dir="ltr" className="flex shrink-0 items-center gap-2.5 bg-[#121413] px-4 py-3.5 text-white">
+            {/* The window keeps its height in both languages, so the switch stays under the finger */}
+            <div className="flex shrink-0 items-center gap-2.5 bg-[#121413] px-4 py-3.5 text-white">
               <motion.span
                 initial={{ scale: 0.7, rotate: -90 }}
                 animate={{ scale: 1, rotate: 0 }}
@@ -152,25 +145,26 @@ export function AiConciergeWidget({
                 <p className="truncate text-sm font-semibold">{copy.title}</p>
                 <p className="flex h-5 items-center gap-1.5 text-[11px] text-white/70">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-                  <span key={lang} className={`lang-in truncate ${font}`}>{copy.wings[activeWing]}</span>
+                  <span key={lang} className="lang-in truncate">{copy.wings[activeWing]}</span>
                 </p>
               </div>
               <div role="group" aria-label="Chat language" className="flex shrink-0 rounded-full bg-white/10 p-1">
-                {LANGS.map(([id, short, name]) => (
+                {LANGS.map(([id, name]) => (
                   <button
                     key={id}
                     type="button"
-                    lang={id === 'urdu' ? 'ur' : 'en'}
+                    lang={id === 'roman' ? 'ur-Latn' : 'en'}
                     aria-label={name}
                     aria-pressed={lang === id}
-                    onPointerEnter={id === 'urdu' ? loadUrduFont : undefined}
                     onClick={() => pickLang(id)}
                     className={`relative flex h-9 min-w-[46px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors duration-200 ${lang === id ? 'text-[#141514]' : 'text-white/75'}`}
                   >
                     {lang === id && (
                       <motion.span layoutId="chat-lang" transition={SPRING_TACTILE} className="absolute inset-0 rounded-full bg-white" />
                     )}
-                    <span className={`relative ${id === 'urdu' ? 'text-[13px]' : ''}`}>{short}</span>
+                    <span className="relative whitespace-nowrap">
+                      {id === 'en' ? 'EN' : <><span className="max-[379px]:hidden">Roman </span>Urdu</>}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -208,7 +202,7 @@ export function AiConciergeWidget({
                 >
                   <AssistantAvatar thinking />
                   <span className="flex min-h-[44px] items-center gap-2.5 rounded-2xl rounded-ss-sm border border-black/8 bg-white px-4 text-[13px] text-[#4E524F] shadow-2xs">
-                    <span className={font}>{copy.writing}</span>
+                    <span>{copy.writing}</span>
                     <span className="flex gap-1" aria-hidden="true">
                       {[0, 1, 2].map((i) => (
                         <span
@@ -232,7 +226,7 @@ export function AiConciergeWidget({
                   type="button"
                   onClick={() => void sendMessage(prompt)}
                   disabled={thinking}
-                  className={`shrink-0 rounded-full border border-black/10 bg-[#FAF8F5] px-3 text-[#141514] transition-[border-color,transform,opacity] duration-150 hover:border-black/25 active:scale-[0.97] disabled:opacity-50 ${urdu ? 'font-urdu py-0.5 text-xs' : 'py-1.5 text-[11px] font-medium'}`}
+                  className="shrink-0 rounded-full border border-black/10 bg-[#FAF8F5] px-3 text-[#141514] transition-[border-color,transform,opacity] duration-150 hover:border-black/25 active:scale-[0.97] disabled:opacity-50 py-1.5 text-[11px] font-medium"
                 >
                   {prompt}
                 </button>
@@ -255,7 +249,7 @@ export function AiConciergeWidget({
                 aria-label={copy.question}
                 maxLength={400}
                 dir={draft ? 'auto' : undefined}
-                className={`min-h-[46px] min-w-0 flex-1 rounded-full bg-[#FAF8F5] px-4 text-sm text-[#141514] outline-none placeholder:text-[#6C706D] ${font}`}
+                className="min-h-[46px] min-w-0 flex-1 rounded-full bg-[#FAF8F5] px-4 text-sm text-[#141514] outline-none placeholder:text-[#6C706D]"
               />
               <button
                 type="submit"
@@ -267,17 +261,17 @@ export function AiConciergeWidget({
                 <AnimatePresence initial={false}>
                   <motion.span
                     key={sentCount}
-                    initial={{ x: urdu ? 26 : -26, y: 26, opacity: 0 }}
+                    initial={{ x: -26, y: 26, opacity: 0 }}
                     animate={{ x: 0, y: 0, opacity: 1, transition: { ...SPRING_TACTILE, delay: 0.22 } }}
-                    exit={{ x: urdu ? -30 : 30, y: -30, opacity: 0, transition: TRANSITION_WING }}
+                    exit={{ x: 30, y: -30, opacity: 0, transition: TRANSITION_WING }}
                     className="absolute"
                   >
-                    <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+                    <Send className="h-4 w-4" aria-hidden="true" />
                   </motion.span>
                 </AnimatePresence>
               </button>
             </form>
-            <p className={`flex min-h-[58px] shrink-0 items-center justify-center bg-white px-5 pb-2 pt-1 text-center text-balance text-[11px] text-[#5E625F] ${urdu ? 'font-urdu' : 'leading-snug'}`}>
+            <p className="flex min-h-[58px] shrink-0 items-center justify-center bg-white px-5 pb-2 pt-1 text-center text-balance text-[11px] leading-snug text-[#5E625F]">
               {copy.note}
             </p>
           </motion.aside>
