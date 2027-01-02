@@ -25,50 +25,44 @@
    Design Tokens & Dynamic 3-Wing Clinical Palette
    ========================================================================== */
 :root {
-  --font-serif: 'Newsreader', 'Newsreader Fallback', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', 'Jakarta Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Host Grotesk', 'Jakarta Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Host Grotesk', 'Jakarta Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --surface-canvas: #FAF8F5;
-  --surface-card: #FFFFFF;
-  --surface-subtle: #F3EFE9;
-  --surface-dark: #121413;
-  --ink-primary: #141514;
-  --ink-secondary: #4E524F;
-  --ink-muted: #6C706D;
-  --border-hairline: rgba(20, 21, 20, 0.09);
-
-  /* Default Wing Accent: Skin & Aesthetic (Warm Champagne Gold) */
-  --wing-accent: #9E7435;
-  --wing-accent-bright: #C69C57;
-  --wing-accent-soft: #F7EFE2;
-  --wing-accent-tint: rgba(158, 116, 53, 0.14);
-  --wing-glow: rgba(198, 156, 87, 0.24);
+  /* Each department owns one field of colour, taken from its photo. field = large areas, deep = text on it, accent = small things on white */
+  --wing-field: #FFA36F;
+  --wing-deep: #43130A;
+  --wing-accent: #A93A16;
+  --wing-accent-bright: #FFA36F;
+  --wing-accent-soft: #FFE9DC;
+  --wing-accent-tint: rgba(169, 58, 22, 0.13);
+  --wing-glow: rgba(255, 163, 111, 0.3);
 }
 
 [data-wing='hair'] {
-  /* Wing Accent: Hair Restoration (Clinical Emerald) */
-  --wing-accent: #185D47;
-  --wing-accent-bright: #288164;
-  --wing-accent-soft: #E8F4EF;
-  --wing-accent-tint: rgba(24, 93, 71, 0.13);
-  --wing-glow: rgba(40, 129, 100, 0.22);
+  --wing-field: #A6D3EA;
+  --wing-deep: #0C2C3C;
+  --wing-accent: #1B6385;
+  --wing-accent-bright: #A6D3EA;
+  --wing-accent-soft: #E4F2F9;
+  --wing-accent-tint: rgba(27, 99, 133, 0.13);
+  --wing-glow: rgba(166, 211, 234, 0.35);
 }
 
 [data-wing='dental'] {
-  /* Wing Accent: Cosmetic Dental (Swiss Sapphire Slate) */
-  --wing-accent: #1C5673;
-  --wing-accent-bright: #2F7A9F;
-  --wing-accent-soft: #E8F3F8;
-  --wing-accent-tint: rgba(28, 86, 115, 0.13);
-  --wing-glow: rgba(47, 122, 159, 0.22);
+  --wing-field: #FFB0C0;
+  --wing-deep: #4C0D27;
+  --wing-accent: #B01F4F;
+  --wing-accent-bright: #FFB0C0;
+  --wing-accent-soft: #FFEAEE;
+  --wing-accent-tint: rgba(176, 31, 79, 0.13);
+  --wing-glow: rgba(255, 176, 192, 0.35);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: var(--surface-canvas);
-    color: var(--ink-primary);
+    background-color: #fff;
+    color: #141514;
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
@@ -79,13 +73,12 @@
   }
 
   h1, h2, h3, .font-editorial {
-    font-family: var(--font-serif);
-    letter-spacing: -0.022em;
+    font-family: var(--font-display);
+    letter-spacing: -0.035em;
   }
 
   .font-mono-tabular {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
+        font-variant-numeric: tabular-nums;
   }
 }
 
@@ -249,4 +242,47 @@ input[type='range'].clinic-slider::-moz-range-thumb {
   .mark-breath, .assistant-mark[data-state='thinking'] .mark-flower { animation: none; }
   .mark-host:hover .mark-flower, .mark-host:hover .mark-petal, .mark-host:hover .mark-heart, .mark-host:active .mark-flower, .ask-pill:hover { transform: none; }
   .writing-dot { animation-name: mark-petal; }
+}
+
+/* ---- the page's own pieces ---- */
+.wrap { padding-inline: max(20px, 4vw); }
+.field { background: var(--wing-field); color: var(--wing-deep); transition: background-color 600ms cubic-bezier(0.22, 1, 0.36, 1), color 600ms; }
+.display { font-size: clamp(2.5rem, 5.2vw, 5.25rem); line-height: 0.98; font-weight: 500; letter-spacing: -0.045em; text-wrap: balance; }
+.title { font-size: clamp(2.1rem, 4vw, 3.75rem); line-height: 1.02; font-weight: 500; letter-spacing: -0.04em; text-wrap: balance; }
+.btn { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; border-radius: 12px; padding: 0 24px; font-size: 16px; font-weight: 600; transition: transform 160ms, background-color 160ms; }
+.btn:active { transform: scale(0.98); }
+.btn-deep { background: var(--wing-deep); color: #fff; }
+.btn-line { box-shadow: inset 0 0 0 1.5px var(--wing-deep); color: var(--wing-deep); }
+.btn-line:hover { background: color-mix(in srgb, var(--wing-deep) 9%, transparent); }
+:focus-visible { outline: 3px solid var(--wing-deep); outline-offset: 3px; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 41fr) minmax(0, 59fr); height: clamp(600px, calc(100svh - 116px), 860px); }
+.doors { display: flex; min-width: 0; }
+.door { position: relative; min-width: 0; flex: 0.15 1 0; overflow: hidden; cursor: pointer; text-align: left; transition: flex-grow 750ms cubic-bezier(0.22, 1, 0.36, 1); }
+.door[aria-pressed='true'] { flex-grow: 1; cursor: default; }
+.door:not([aria-pressed='true']):hover { flex-grow: 0.2; }
+.door > div { position: absolute; inset: 0; }
+.door img { transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms; }
+.door:not([aria-pressed='true']) img { transform: scale(1.12); }
+.door .shade { background: var(--c); opacity: 0.0; transition: opacity 500ms; mix-blend-mode: multiply; }
+.door:not([aria-pressed='true']) .shade { opacity: 1; }
+.door span { position: absolute; inset: 0 0 auto 0; display: flex; align-items: center; justify-content: flex-end; padding: 24px 0; background: var(--c); writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: clamp(20px, 2vw, 30px); font-weight: 600; letter-spacing: -0.03em; color: var(--d); transition: opacity 250ms; }
+.door[aria-pressed='true'] span { opacity: 0; }
+
+.row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.9fr) auto; gap: 8px 32px; align-items: center; border-top: 1px solid rgba(20, 21, 20, 0.16); padding-block: 26px; transition: background-color 200ms; }
+.row:last-child { border-bottom: 1px solid rgba(20, 21, 20, 0.16); }
+.tabs { display: flex; gap: 26px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: none; min-height: 48px; border-bottom: 3px solid transparent; font-size: 17px; font-weight: 600; opacity: 0.62; }
+.tabs button[aria-pressed='true'] { border-color: currentColor; opacity: 1; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .doors { order: -1; height: 45svh; min-height: 320px; }
+  .door { flex-grow: 0.22; }
+  .door:not([aria-pressed='true']):hover { flex-grow: 0.22; }
+  .door span { font-size: 20px; padding: 16px 0; }
+  .tabs { gap: 18px; }
+  .tabs button { font-size: 15px; }
+  .row { grid-template-columns: minmax(0, 1fr) auto; padding-block: 22px; }
+  .row > :first-child { grid-column: 1 / -1; }
+  .row > .facts { grid-column: 1 / -1; }
 }

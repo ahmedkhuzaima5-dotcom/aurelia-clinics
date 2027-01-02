@@ -97,7 +97,7 @@ export function SheetModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 28, scale: 0.98 }}
             transition={SPRING_SHEET}
-            className={`relative z-10 outline-none flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-[#FAF8F5] shadow-2xl sm:rounded-[28px] ${maxWidthClass}`}
+            className={`relative z-10 outline-none flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-[#F5F5F3] shadow-2xl sm:rounded-2xl ${maxWidthClass}`}
           >
             {/* Mobile Sheet Handle */}
             <div className="flex justify-center pt-3 sm:hidden" aria-hidden="true">

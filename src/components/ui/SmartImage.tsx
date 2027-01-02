@@ -43,17 +43,17 @@ export function SmartImage({
   }, [src, priority]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#EDE8E0]">
+    <div className="relative h-full w-full overflow-hidden bg-[#E9E9E6]">
       {status === 'loading' && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#EFEAE2] via-[#F7F4EE] to-[#E6DFD4]"
+          className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#ECECE9] via-[#F5F5F3] to-[#E4E4E1]"
         />
       )}
 
       {status === 'error' ? (
         <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F4EFE7] via-[#ECE5D9] to-[#E1D8CA] p-6 text-center">
-          <span className="font-mono-tabular text-[11px] uppercase tracking-[0.16em] text-[#6C706D]">
+          <span className="font-mono-tabular text-[13px] text-[#6C706D]">
             Aurelia
           </span>
           <p className="mt-2 max-w-[24ch] font-editorial text-lg text-[#141514]">{alt}</p>

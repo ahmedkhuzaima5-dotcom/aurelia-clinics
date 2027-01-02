@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowUpRight, CheckCircle2, Clock, HeartHandshake, Sparkles } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { TREATMENTS, WINGS } from '../data/clinicData';
 import type { BookingPrefill, TreatmentItem, WingId } from '../types/clinic.types';
 import { formatPKRRange } from '@/lib/format';
 import { SheetModal } from '@/components/ui/SheetModal';
-import { FADE_UP_ITEM, STAGGER_CONTAINER, VIEWPORT_ONCE } from '@/lib/motion';
 
 interface TreatmentExplorerProps {
   readonly activeWing: WingId;
@@ -32,163 +30,58 @@ export function TreatmentExplorer({
     );
   }, [activeWing, selectedCategory]);
 
+  const book = (t: TreatmentItem) =>
+    onBookTreatment({
+      wing: t.wing,
+      treatmentName: t.name,
+      estimatedRange: formatPKRRange(t.priceMinPKR, t.priceMaxPKR),
+      summaryNote: `Asking about: ${t.name} (${formatPKRRange(t.priceMinPKR, t.priceMaxPKR)})`,
+    });
+
   return (
-    <section id="treatments" className="scroll-mt-24 py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="max-w-xl">
-            <span
-              className="font-mono-tabular text-xs font-medium uppercase tracking-[0.18em]"
-              style={{ color: 'var(--wing-accent)' }}
-            >
-              Treatments and prices
-            </span>
-            <h2 className="mt-2 font-editorial text-3xl font-medium tracking-tight text-[#141514] sm:text-4xl lg:text-[2.75rem]">
-              {wing.fullName}
-            </h2>
-          </div>
-
-          {/* Category Filter Pills (1D Flexbox, 44px touch height) */}
-          <div
-            role="tablist"
-            aria-label="Filter treatments by category"
-            className="flex flex-wrap gap-2"
-          >
-            {wing.categories.map((cat) => {
-              const active = selectedCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`min-h-[44px] rounded-full border px-4 text-xs font-semibold transition-all active:scale-[0.98] ${
-                    active
-                      ? 'border-transparent text-white shadow-xs'
-                      : 'border-black/10 bg-white text-[#4E524F] hover:border-black/25 hover:text-[#141514]'
-                  }`}
-                  style={active ? { backgroundColor: 'var(--wing-accent)' } : undefined}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Autonomous @container 2D Card Grid */}
-        {filteredTreatments.length === 0 ? (
-          <div className="mt-10 rounded-3xl border border-black/8 bg-white p-12 text-center">
-            <p className="font-editorial text-xl text-[#141514]">
-              No treatments match this filter yet.
-            </p>
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('All')}
-              className="mt-4 min-h-[44px] rounded-full bg-[#141514] px-6 text-sm font-medium text-white"
-            >
-              Show all treatments
+    <section id="treatments" className="wrap scroll-mt-24 py-16 sm:py-28">
+      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <h2 className="title max-w-3xl">{wing.fullName}, with prices</h2>
+        <div className="tabs" aria-label="Filter treatments">
+          {wing.categories.map((cat) => (
+            <button key={cat} type="button" aria-pressed={selectedCategory === cat} onClick={() => setSelectedCategory(cat)}>
+              {cat}
             </button>
-          </div>
-        ) : (
-          <motion.div
-            key={`${activeWing}-${selectedCategory}`}
-            variants={STAGGER_CONTAINER}
-            initial="hidden"
-            whileInView="visible"
-            viewport={VIEWPORT_ONCE}
-            className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2"
-          >
-            {filteredTreatments.map((item) => (
-              <motion.article
-                key={item.id}
-                variants={FADE_UP_ITEM}
-                className="card-container group flex flex-col justify-between rounded-[28px] border border-black/8 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-black/18 hover:shadow-md sm:p-7"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="font-mono-tabular text-[11px] font-medium uppercase tracking-[0.14em] text-[#6C706D]">
-                      {item.category}
-                    </span>
-                    {item.badge && (
-                      <span
-                        className="rounded-full px-3 py-1 text-[11px] font-semibold"
-                        style={{
-                          backgroundColor: 'var(--wing-accent-soft)',
-                          color: 'var(--wing-accent)',
-                        }}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
+          ))}
+        </div>
+      </div>
 
-                  <h3 className="mt-3 font-editorial text-2xl font-medium text-[#141514]">
-                    {item.name}
-                  </h3>
-                  <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-[#4E524F]">
-                    {item.tagline}
-                  </p>
-
-                  {/* Micro Clinical Specs */}
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F5] px-3 py-1.5 text-xs font-medium text-[#141514]">
-                      <Clock className="h-3.5 w-3.5 text-[#6C706D]" aria-hidden="true" />
-                      {item.duration}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F5] px-3 py-1.5 text-xs font-medium text-[#141514]">
-                      <HeartHandshake className="h-3.5 w-3.5 text-[#6C706D]" aria-hidden="true" />
-                      {item.comfortLevel}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F5] px-3 py-1.5 text-xs font-medium text-[#141514]">
-                      <Sparkles className="h-3.5 w-3.5 text-[#6C706D]" aria-hidden="true" />
-                      {item.downtime}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Price + Actions */}
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-black/8 pt-5">
-                  <div>
-                    <span className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#6C706D]">
-                      Price
-                    </span>
-                    <span className="font-mono-tabular text-base font-semibold text-[#141514]">
-                      {formatPKRRange(item.priceMinPKR, item.priceMaxPKR)}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTreatment(item)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/12 px-4 text-xs font-semibold text-[#141514] transition-colors hover:bg-[#FAF8F5] active:scale-[0.98]"
-                    >
-                      <span>Details</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onBookTreatment({
-                          wing: item.wing,
-                          treatmentName: item.name,
-                          estimatedRange: formatPKRRange(item.priceMinPKR, item.priceMaxPKR),
-                          summaryNote: `Asking about: ${item.name} (${formatPKRRange(item.priceMinPKR, item.priceMaxPKR)})`,
-                        })
-                      }
-                      className="min-h-[44px] rounded-full px-5 text-xs font-semibold text-white transition-transform hover:brightness-110 active:scale-[0.98]"
-                      style={{ backgroundColor: 'var(--wing-accent)' }}
-                    >
-                      Book
-                    </button>
-                  </div>
-                </div>
-              </motion.article>
-            ))}
-          </motion.div>
-        )}
+      <div className="mt-10">
+        {filteredTreatments.map((item) => (
+          <article key={item.id} className="row">
+            <div>
+              <h3 className="text-2xl font-medium leading-tight sm:text-[1.9rem]">
+                {item.name}
+                {item.badge && (
+                  <span className="ml-3 inline-block rounded-md bg-[var(--wing-field)] px-2.5 py-1 align-middle text-sm font-semibold tracking-normal text-[var(--wing-deep)]">
+                    {item.badge}
+                  </span>
+                )}
+              </h3>
+              <p className="mt-2 max-w-[52ch] text-base leading-snug text-[#4E524F]">{item.tagline}</p>
+            </div>
+            <p className="facts text-base leading-snug text-[#4E524F]">
+              {item.duration}
+              <br className="hidden min-[901px]:block" />
+              <span className="min-[901px]:hidden">, </span>
+              {item.downtime}
+            </p>
+            <p className="font-mono-tabular text-lg font-semibold sm:text-xl">{formatPKRRange(item.priceMinPKR, item.priceMaxPKR)}</p>
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => setActiveTreatment(item)} aria-label={`Details of ${item.name}`} className="min-h-[48px] px-3 text-base font-semibold underline decoration-1 underline-offset-4">
+                Details
+              </button>
+              <button type="button" onClick={() => book(item)} aria-label={`Book ${item.name}`} className="btn btn-deep !min-h-[48px] !px-5">
+                Book
+              </button>
+            </div>
+          </article>
+        ))}
       </div>
 
       {/* Treatment Detail Bottom-Sheet / Modal */}
@@ -206,33 +99,33 @@ export function TreatmentExplorer({
 
             <div className="grid grid-cols-3 gap-3 rounded-2xl bg-white p-4 shadow-xs border border-black/8">
               <div>
-                <span className="block font-mono-tabular text-[10px] uppercase text-[#6C706D]">
+                <span className="block font-mono-tabular text-[13px] text-[#6C706D]">
                   Duration
                 </span>
-                <span className="mt-0.5 block text-xs font-semibold text-[#141514]">
+                <span className="mt-0.5 block text-[13px] font-semibold text-[#141514]">
                   {activeTreatment.duration}
                 </span>
               </div>
               <div>
-                <span className="block font-mono-tabular text-[10px] uppercase text-[#6C706D]">
+                <span className="block font-mono-tabular text-[13px] text-[#6C706D]">
                   Downtime
                 </span>
-                <span className="mt-0.5 block text-xs font-semibold text-[#141514]">
+                <span className="mt-0.5 block text-[13px] font-semibold text-[#141514]">
                   {activeTreatment.downtime}
                 </span>
               </div>
               <div>
-                <span className="block font-mono-tabular text-[10px] uppercase text-[#6C706D]">
+                <span className="block font-mono-tabular text-[13px] text-[#6C706D]">
                   Comfort
                 </span>
-                <span className="mt-0.5 block text-xs font-semibold text-[#141514]">
+                <span className="mt-0.5 block text-[13px] font-semibold text-[#141514]">
                   {activeTreatment.comfortLevel}
                 </span>
               </div>
             </div>
 
             <div>
-              <h4 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wider text-[#6C706D]">
+              <h4 className="font-mono-tabular text-[13px] font-semibold text-[#6C706D]">
                 Good to know
               </h4>
               <ul className="mt-3 space-y-2.5">
@@ -250,7 +143,7 @@ export function TreatmentExplorer({
             </div>
 
             <div className="rounded-2xl border border-black/8 bg-white p-4">
-              <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#6C706D]">
+              <span className="font-mono-tabular text-[13px] text-[#6C706D]">
                 Suited to
               </span>
               <p className="mt-1 text-sm font-medium text-[#141514]">{activeTreatment.idealFor}</p>
@@ -258,7 +151,7 @@ export function TreatmentExplorer({
 
             <div className="flex flex-col gap-3 border-t border-black/8 pt-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <span className="block font-mono-tabular text-[10px] uppercase text-[#6C706D]">
+                <span className="block font-mono-tabular text-[13px] text-[#6C706D]">
                   Price
                 </span>
                 <span className="font-mono-tabular text-lg font-semibold text-[#141514]">

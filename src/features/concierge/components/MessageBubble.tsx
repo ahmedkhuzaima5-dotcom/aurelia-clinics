@@ -100,7 +100,7 @@ export function MessageBubble({ message, fresh, receipt, onAction }: MessageBubb
             transition={{ ...TRANSITION_WING, delay: fresh ? ((words.length / 2) * wordDelay) / 1000 + 0.1 : 0 }}
             onClick={() => onAction(action)}
             dir={urdu ? 'rtl' : 'ltr'}
-            className={`mt-2 inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-white shadow-xs ${urdu ? 'font-urdu' : ''}`}
+            className={`mt-2 inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold text-white shadow-xs ${urdu ? 'font-urdu' : ''}`}
             style={{ backgroundColor: 'var(--wing-accent)' }}
           >
             <span>{action.label}</span>

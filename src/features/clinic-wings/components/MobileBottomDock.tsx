@@ -27,7 +27,7 @@ export function MobileBottomDock({
         <button
           type="button"
           onClick={onJumpEstimator}
-          className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium text-white/85 transition-colors active:bg-white/10"
+          className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-medium text-white/85 transition-colors active:bg-white/10"
         >
           <Calculator className="h-4 w-4" aria-hidden="true" />
           <span>Prices</span>
@@ -36,16 +36,16 @@ export function MobileBottomDock({
         <button
           type="button"
           onClick={onOpenConcierge}
-          className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium text-white/85 transition-colors active:bg-white/10 mark-host"
+          className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-medium text-white/85 transition-colors active:bg-white/10 mark-host"
         >
-          <AssistantMark className="-my-0.5 h-5 w-5 text-[#E9C88F]" />
+          <AssistantMark className="-my-0.5 h-5 w-5 text-[var(--wing-field)]" />
           <span>Ask us</span>
         </button>
 
         <button
           type="button"
           onClick={onOpenWhatsApp}
-          className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium text-[#70E0A8] transition-colors active:bg-white/10"
+          className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-medium text-[#70E0A8] transition-colors active:bg-white/10"
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           <span>WhatsApp</span>
@@ -54,8 +54,8 @@ export function MobileBottomDock({
         <button
           type="button"
           onClick={onOpenBooking}
-          className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold text-white shadow-sm transition-transform active:scale-95"
-          style={{ backgroundColor: 'var(--wing-accent)' }}
+          className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-semibold text-white shadow-sm transition-transform active:scale-95"
+          style={{ backgroundColor: 'var(--wing-field)', color: 'var(--wing-deep)' }}
         >
           <Calendar className="h-4 w-4" aria-hidden="true" />
           <span>Book</span>

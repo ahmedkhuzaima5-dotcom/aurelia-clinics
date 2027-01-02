@@ -39,7 +39,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           role="alert"
           className="mx-auto my-8 max-w-lg rounded-3xl border border-black/10 bg-white p-8 text-center shadow-sm"
         >
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F7EFE2] text-[#9E7435]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F7EFE2] text-[#A93A16]">
             <ShieldAlert className="h-6 w-6" aria-hidden="true" />
           </div>
           <h3 className="font-editorial text-2xl font-medium text-[#141514]">

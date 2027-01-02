@@ -50,7 +50,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh bg-[#FAF8F5] text-[#141514] pb-24 md:pb-0">
+      <div className="min-h-dvh bg-white text-[#141514]">
         <ConceptBar />
         <ClinicHeader
           activeWing={activeWing}
@@ -104,37 +104,34 @@ export function App() {
           </ErrorBoundary>
         </main>
 
-        {/* Footer */}
-        <footer className="border-t border-black/8 bg-white py-12">
-          <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
-            <div>
-              <p className="font-editorial text-2xl font-medium text-[#141514]">
-                AURELIA Medical Suites
-              </p>
-              <p className="mt-1 text-xs text-[#6C706D]">
-                Skin and laser, hair transplants and cosmetic dentistry
-              </p>
-              <p className="mt-1 font-mono-tabular text-[11px] text-[#6C706D]">
-                F-7 Markaz &amp; Blue Area, Islamabad · {CLINIC_HOURS}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
+        <footer className="field wrap pb-28 pt-16 md:pb-10">
+          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+            <p className="max-w-md text-lg leading-snug">
+              Skin, hair and dental in one clinic.
+              <br />
+              F-7 Markaz and Blue Area, Islamabad
+              <br />
+              {CLINIC_HOURS}
+            </p>
+            <div className="tabs">
               {WING_ORDER.map((id) => (
                 <button
                   key={id}
                   type="button"
+                  aria-pressed={id === activeWing}
                   onClick={() => {
                     setActiveWing(id);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="min-h-[40px] rounded-full border border-black/10 px-4 text-xs font-medium text-[#4E524F] transition-colors hover:border-black/25 hover:text-[#141514]"
                 >
                   {WINGS[id].shortLabel}
                 </button>
               ))}
             </div>
           </div>
+          <p aria-hidden="true" className="mt-10 select-none text-[35vw] font-medium leading-[0.8] tracking-[-0.07em]">
+            Aurelia
+          </p>
         </footer>
 
         {/* Mobile Native-App Bottom Dock */}

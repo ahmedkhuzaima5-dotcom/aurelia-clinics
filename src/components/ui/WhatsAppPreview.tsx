@@ -18,7 +18,7 @@ export function WhatsAppPreview({ message, direction, note }: WhatsAppPreviewPro
           {message}
         </p>
       </div>
-      <figcaption className="mt-2.5 text-xs leading-relaxed text-[#5C605D]">{note}</figcaption>
+      <figcaption className="mt-2.5 text-[13px] leading-relaxed text-[#5C605D]">{note}</figcaption>
     </figure>
   );
 }

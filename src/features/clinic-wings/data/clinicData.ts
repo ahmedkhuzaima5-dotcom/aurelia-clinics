@@ -13,6 +13,13 @@ export const CLINIC_HOURS = 'Mon–Sat, 10 AM – 8 PM';
 
 export const WING_ORDER: readonly WingId[] = ['skin', 'hair', 'dental'];
 
+/** Same values as in index.css, for places that show all three departments at once. */
+export const WING_COLOURS: Record<WingId, { field: string; deep: string }> = {
+  skin: { field: '#FFA36F', deep: '#43130A' },
+  hair: { field: '#A6D3EA', deep: '#0C2C3C' },
+  dental: { field: '#FFB0C0', deep: '#4C0D27' },
+};
+
 export const WINGS: Record<WingId, WingConfig> = {
   skin: {
     id: 'skin',
@@ -359,17 +366,14 @@ export const TREATMENTS: readonly TreatmentItem[] = [
 
 export const CLINIC_TRUST_PILLARS = [
   {
-    code: '01',
     title: 'Sterile rooms and tools',
     detail: 'Instruments go through a Class B autoclave, and tips and needles are opened new for you.',
   },
   {
-    code: '02',
     title: 'A scan before a plan',
     detail: 'Skin, scalp or teeth are scanned first, so the doctor recommends only what you need.',
   },
   {
-    code: '03',
     title: 'Prices in writing',
     detail: 'You get the full price, the number of visits and the recovery time before you agree.',
   },

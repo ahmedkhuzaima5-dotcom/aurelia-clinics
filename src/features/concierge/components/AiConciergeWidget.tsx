@@ -128,7 +128,7 @@ export function AiConciergeWidget({
             transition={SPRING_SHEET}
             aria-label={copy.label}
             lang={lang === 'roman' ? 'ur-Latn' : 'en'}
-            className="fixed bottom-20 right-3 left-3 z-50 flex max-h-[74dvh] origin-bottom flex-col overflow-hidden rounded-[28px] border border-black/12 bg-[#FAF8F5] shadow-2xl sm:left-auto sm:bottom-6 sm:right-6 sm:w-[390px] sm:origin-bottom-right"
+            className="fixed bottom-20 right-3 left-3 z-50 flex max-h-[74dvh] origin-bottom flex-col overflow-hidden rounded-2xl border border-black/12 bg-[#F5F5F3] shadow-2xl sm:left-auto sm:bottom-6 sm:right-6 sm:w-[390px] sm:origin-bottom-right"
           >
             {/* The window keeps its height in both languages, so the switch stays under the finger */}
             <div className="flex shrink-0 items-center gap-2.5 bg-[#121413] px-4 py-3.5 text-white">
@@ -143,7 +143,7 @@ export function AiConciergeWidget({
               </motion.span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{copy.title}</p>
-                <p className="flex h-5 items-center gap-1.5 text-[11px] text-white/70">
+                <p className="flex h-5 items-center gap-1.5 text-[13px] text-white/70">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
                   <span key={lang} className="lang-in truncate">{copy.wings[activeWing]}</span>
                 </p>
@@ -157,7 +157,7 @@ export function AiConciergeWidget({
                     aria-label={name}
                     aria-pressed={lang === id}
                     onClick={() => pickLang(id)}
-                    className={`relative flex h-9 min-w-[46px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors duration-200 ${lang === id ? 'text-[#141514]' : 'text-white/75'}`}
+                    className={`relative flex h-9 min-w-[46px] items-center justify-center rounded-full px-2.5 text-[13px] font-semibold transition-colors duration-200 ${lang === id ? 'text-[#141514]' : 'text-white/75'}`}
                   >
                     {lang === id && (
                       <motion.span layoutId="chat-lang" transition={SPRING_TACTILE} className="absolute inset-0 rounded-full bg-white" />
@@ -226,7 +226,7 @@ export function AiConciergeWidget({
                   type="button"
                   onClick={() => void sendMessage(prompt)}
                   disabled={thinking}
-                  className="shrink-0 rounded-full border border-black/10 bg-[#FAF8F5] px-3 text-[#141514] transition-[border-color,transform,opacity] duration-150 hover:border-black/25 active:scale-[0.97] disabled:opacity-50 py-1.5 text-[11px] font-medium"
+                  className="shrink-0 rounded-full border border-black/10 bg-[#F5F5F3] px-3 text-[#141514] transition-[border-color,transform,opacity] duration-150 hover:border-black/25 active:scale-[0.97] disabled:opacity-50 py-1.5 text-[13px] font-medium"
                 >
                   {prompt}
                 </button>
@@ -249,7 +249,7 @@ export function AiConciergeWidget({
                 aria-label={copy.question}
                 maxLength={400}
                 dir={draft ? 'auto' : undefined}
-                className="min-h-[46px] min-w-0 flex-1 rounded-full bg-[#FAF8F5] px-4 text-sm text-[#141514] outline-none placeholder:text-[#6C706D]"
+                className="min-h-[46px] min-w-0 flex-1 rounded-full bg-[#F5F5F3] px-4 text-sm text-[#141514] outline-none placeholder:text-[#6C706D]"
               />
               <button
                 type="submit"
@@ -271,7 +271,7 @@ export function AiConciergeWidget({
                 </AnimatePresence>
               </button>
             </form>
-            <p className="flex min-h-[58px] shrink-0 items-center justify-center bg-white px-5 pb-2 pt-1 text-center text-balance text-[11px] leading-snug text-[#5E625F]">
+            <p className="flex min-h-[58px] shrink-0 items-center justify-center bg-white px-5 pb-2 pt-1 text-center text-balance text-[13px] leading-snug text-[#5E625F]">
               {copy.note}
             </p>
           </motion.aside>

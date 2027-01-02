@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MoveHorizontal, Sparkles, Clock, Stethoscope } from 'lucide-react';
+import { MoveHorizontal } from 'lucide-react';
 import { WING_ORDER, WINGS } from '@/features/clinic-wings/data/clinicData';
 import type { WingId } from '@/features/clinic-wings/types/clinic.types';
 import { SmartImage } from '@/components/ui/SmartImage';
@@ -68,48 +68,23 @@ export function BeforeAfterSlider({
   };
 
   return (
-    <section id="results" className="scroll-mt-24 py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header + Wing Switcher */}
+    <section id="results" className="wrap scroll-mt-24 py-16 sm:py-28">
+      <div>
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <span
-              className="font-mono-tabular text-xs font-medium uppercase tracking-[0.18em]"
-              style={{ color: 'var(--wing-accent)' }}
-            >
-              Before and after
-            </span>
-            <h2 className="mt-2 font-editorial text-3xl font-medium tracking-tight text-[#141514] sm:text-4xl lg:text-[2.75rem]">
-              Drag to compare.
-            </h2>
-          </div>
-
-          <div className="inline-flex self-start rounded-full border border-black/10 bg-white p-1 shadow-xs">
-            {WING_ORDER.map((id) => {
-              const selected = id === activeWing;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onSelectWing(id)}
-                  className={`min-h-[40px] rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-                    selected
-                      ? 'text-white shadow-xs'
-                      : 'text-[#4E524F] hover:text-[#141514]'
-                  }`}
-                  style={selected ? { backgroundColor: 'var(--wing-accent)' } : undefined}
-                >
-                  {WINGS[id].shortLabel}
-                </button>
-              );
-            })}
+          <h2 className="title">Drag to see the change</h2>
+          <div className="tabs">
+            {WING_ORDER.map((id) => (
+              <button key={id} type="button" aria-pressed={id === activeWing} onClick={() => onSelectWing(id)}>
+                {WINGS[id].shortLabel}
+              </button>
+            ))}
           </div>
         </div>
 
         {/* Interactive Split Stage + Clinical Documentation Card */}
         <div className="mt-10 grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
           {/* Interactive Drag Frame */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-8">
             <div
               ref={frameRef}
               role="slider"
@@ -125,7 +100,7 @@ export function BeforeAfterSlider({
               onKeyDown={handleKeyDown}
               // Without this a mouse drag picks up the photo itself and the browser cancels the pointer
               onDragStart={(e) => e.preventDefault()}
-              className="group relative aspect-[4/3] w-full cursor-ew-resize select-none overflow-hidden rounded-[28px] border border-black/10 bg-[#EAE4DB] shadow-[0_24px_60px_-24px_rgba(20,21,20,0.22)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141514]"
+              className="group relative aspect-[4/3] w-full lg:aspect-[16/10] cursor-ew-resize select-none overflow-hidden bg-[#E9E9E6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141514]"
               style={{ touchAction: 'pan-y' }}
             >
               {/* Base Layer: AFTER Image (Full Right) */}
@@ -158,11 +133,11 @@ export function BeforeAfterSlider({
               </div>
 
               {/* Top Floating Labels */}
-              <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-full bg-[#121413]/72 px-3 py-1.5 font-mono-tabular text-[11px] font-medium text-white backdrop-blur-md">
+              <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-full bg-[#121413]/72 px-3 py-1.5 font-mono-tabular text-[13px] font-medium text-white backdrop-blur-md">
                 {caseData.beforeLabel}
               </span>
               <span
-                className="pointer-events-none absolute right-4 top-4 z-10 rounded-full px-3 py-1.5 font-mono-tabular text-[11px] font-medium text-white shadow-sm backdrop-blur-md"
+                className="pointer-events-none absolute right-4 top-4 z-10 rounded-full px-3 py-1.5 font-mono-tabular text-[13px] font-medium text-white shadow-sm backdrop-blur-md"
                 style={{ backgroundColor: 'var(--wing-accent)' }}
               >
                 {caseData.afterLabel}
@@ -185,95 +160,42 @@ export function BeforeAfterSlider({
 
               {/* Subtle Bottom Drag Hint */}
               <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-                <span className="rounded-full bg-[#121413]/65 px-3 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md">
+                <span className="rounded-full bg-[#121413]/65 px-3 py-1 text-[13px] font-medium text-white/90 backdrop-blur-md">
                   Drag left or right to compare
                 </span>
               </div>
             </div>
-            <p className="mt-3 text-xs text-[#5C605D]">
+            <p className="mt-3 text-sm text-[#5C605D]">
               {caseData.visual.kind === 'photo'
                 ? 'Sample photos, edited to show how this works. A real clinic shows its own patients here, with their consent.'
                 : 'An illustration, not a patient. A real clinic shows its own patients here, with their consent.'}
             </p>
           </div>
 
-          {/* Case Notes & Instant Booking Card */}
-          <div className="flex flex-col justify-between rounded-[28px] border border-black/8 bg-white p-6 shadow-xs sm:p-8 lg:col-span-5">
+          <div className="flex flex-col justify-between lg:col-span-4">
             <div>
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
-                style={{
-                  backgroundColor: 'var(--wing-accent-soft)',
-                  color: 'var(--wing-accent)',
-                }}
-              >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Example case
-              </span>
-
-              <h3 className="mt-4 font-editorial text-2xl font-medium leading-snug text-[#141514] sm:text-3xl">
-                {caseData.title}
-              </h3>
-
-              <p className="mt-3 text-sm leading-relaxed text-[#4E524F]">
-                {caseData.subtitle}
-              </p>
-
-              {/* Protocol Metadata Grid */}
-              <dl className="mt-6 space-y-3 rounded-2xl bg-[#FAF8F5] p-4">
-                <div className="flex items-start gap-3">
-                  <Stethoscope
-                    className="mt-0.5 h-4 w-4 shrink-0"
-                    style={{ color: 'var(--wing-accent)' }}
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <dt className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#6C706D]">
-                      Treatment
-                    </dt>
-                    <dd className="text-sm font-semibold text-[#141514]">
-                      {caseData.protocol}
-                    </dd>
+              <h3 className="text-3xl font-medium leading-tight">{caseData.title}</h3>
+              <p className="mt-3 text-lg leading-snug text-[#4E524F]">{caseData.subtitle}</p>
+              <dl className="mt-8 border-t border-black/15">
+                {[
+                  ['Treatment', caseData.protocol],
+                  ['Time', caseData.timeline],
+                ].map(([k, v]) => (
+                  <div key={k} className="border-b border-black/15 py-4">
+                    <dt className="text-sm text-[#5C605D]">{k}</dt>
+                    <dd className="mt-0.5 text-lg font-medium leading-snug">{v}</dd>
                   </div>
-                </div>
-
-                <div className="flex items-start gap-3 border-t border-black/6 pt-3">
-                  <Clock
-                    className="mt-0.5 h-4 w-4 shrink-0"
-                    style={{ color: 'var(--wing-accent)' }}
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <dt className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#6C706D]">
-                      Time
-                    </dt>
-                    <dd className="text-sm font-semibold text-[#141514]">
-                      {caseData.timeline}
-                    </dd>
-                  </div>
-                </div>
+                ))}
               </dl>
-
-              {/* Physician Clinical Note */}
-              <blockquote className="mt-5 border-l-2 pl-4 text-sm italic leading-relaxed text-[#4E524F]" style={{ borderColor: 'var(--wing-accent)' }}>
-                “{caseData.doctorNote}”
-              </blockquote>
+              <p className="mt-6 text-base leading-relaxed text-[#4E524F]">{caseData.doctorNote}</p>
             </div>
-
-            <div className="mt-8 border-t border-black/8 pt-6">
-              <button
-                type="button"
-                onClick={() =>
-                  onBookCase(`I would like to ask about: ${caseData.title}`)
-                }
-                className="w-full min-h-[50px] rounded-full bg-[#141514] px-6 py-3.5 text-sm font-semibold text-white transition-transform hover:bg-[#262826] active:scale-[0.98]"
-              >
-                Ask about this treatment
-              </button>
-              <p className="mt-2.5 text-center text-[11px] text-[#6C706D]">
-                The first visit includes a scan. No obligation.
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={() => onBookCase(`I would like to ask about: ${caseData.title}`)}
+              className="btn btn-deep mt-8 w-full"
+            >
+              Ask about this treatment
+            </button>
           </div>
         </div>
       </div>

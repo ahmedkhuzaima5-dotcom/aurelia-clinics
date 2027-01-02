@@ -1,8 +1,6 @@
-import { ArrowUpRight, Building2, MapPin } from 'lucide-react';
-import { CLINIC_HOURS, CLINIC_TRUST_PILLARS, WING_ORDER, WINGS } from '../data/clinicData';
+import { CLINIC_TRUST_PILLARS, WING_COLOURS, WING_ORDER, WINGS } from '../data/clinicData';
 import type { WingId } from '../types/clinic.types';
 import { SmartImage } from '@/components/ui/SmartImage';
-import { Tilt25DCard } from '@/components/ui/Tilt25DCard';
 
 interface ClinicSanctuaryProps {
   readonly activeWing: WingId;
@@ -10,153 +8,54 @@ interface ClinicSanctuaryProps {
   readonly onOpenBooking: (wing: WingId, note: string) => void;
 }
 
-export function ClinicSanctuary({
-  activeWing,
-  onSelectWing,
-  onOpenBooking,
-}: ClinicSanctuaryProps) {
+export function ClinicSanctuary({ onOpenBooking }: ClinicSanctuaryProps) {
   return (
-    <section className="py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Architectural Sanctuary Hero Banner */}
-        <div className="overflow-hidden rounded-[32px] bg-[#121413] text-white shadow-xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="flex flex-col justify-between p-8 sm:p-10 lg:col-span-5 lg:p-12">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1 font-mono-tabular text-[11px] uppercase tracking-[0.14em] text-white/85">
-                  <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  The clinic
-                </span>
-                <h2 className="mt-5 font-editorial text-3xl font-medium leading-tight text-white sm:text-4xl">
-                  Three departments under one roof.
-                </h2>
-                <p className="mt-4 text-sm leading-relaxed text-white/75">
-                  Skin, hair and dental share one front desk and one patient file. Rooms are private, and visits run by appointment so the waiting area stays quiet.
-                </p>
-              </div>
-
-              <div className="mt-8 space-y-4 border-t border-white/12 pt-6">
-                {CLINIC_TRUST_PILLARS.map((pillar) => (
-                  <div key={pillar.code} className="flex items-start gap-3">
-                    <span className="font-mono-tabular mt-0.5 text-xs font-semibold text-white/45">
-                      {pillar.code}
-                    </span>
-                    <div>
-                      <h3 className="font-sans text-sm font-semibold tracking-normal text-white">
-                        {pillar.title}
-                      </h3>
-                      <p className="mt-0.5 text-xs leading-relaxed text-white/65">
-                        {pillar.detail}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="relative min-h-[280px] sm:min-h-[380px] lg:col-span-7">
-              <SmartImage
-                src="/images/clinic-suite.webp"
-                alt="Clinic lounge with wood panelling, plants and leather chairs"
-              />
-              <div className="glass-obsidian absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 sm:bottom-6 sm:left-6 sm:right-6">
-                <div className="flex items-center gap-2 text-xs text-white/90">
-                  <MapPin className="h-4 w-4 text-white/70" aria-hidden="true" />
-                  <span>F-7 Markaz &amp; Blue Area, Islamabad · {CLINIC_HOURS}</span>
+    <>
+      <section id="doctors" className="scroll-mt-[72px]">
+        <div className="grid md:grid-cols-3">
+          {WING_ORDER.map((id) => {
+            const doc = WINGS[id].specialist;
+            const c = WING_COLOURS[id];
+            return (
+              <div key={doc.id} className="flex flex-col justify-between gap-14 p-[max(20px,2.6vw)] py-10 md:min-h-[480px]" style={{ background: c.field, color: c.deep }}>
+                <div>
+                  <p className="text-lg font-medium">{WINGS[id].shortLabel}</p>
+                  <h3 className="mt-3 text-[clamp(2.1rem,3.3vw,3.25rem)] font-medium leading-none">{doc.name}</h3>
                 </div>
-                <span className="font-mono-tabular text-[11px] text-white/70">
-                  Parking on site
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Board-Certified Medical Directors (All 3 Wings Visible) */}
-        <div className="mt-16">
-          <div className="max-w-xl">
-            <span
-              className="font-mono-tabular text-xs font-medium uppercase tracking-[0.18em]"
-              style={{ color: 'var(--wing-accent)' }}
-            >
-              The doctors
-            </span>
-            <h2 className="mt-2 font-editorial text-3xl font-medium text-[#141514] sm:text-4xl">
-              Who you will see.
-            </h2>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {WING_ORDER.map((id) => {
-              const doc = WINGS[id].specialist;
-              const isSelected = id === activeWing;
-              return (
-                <Tilt25DCard key={doc.id} maxTiltDeg={3.5}>
-                  <div
-                    className={`flex h-full flex-col justify-between rounded-[28px] border bg-white p-6 shadow-xs transition-all ${
-                      isSelected
-                        ? 'border-black/25 ring-2 ring-black/6'
-                        : 'border-black/8 hover:border-black/18'
-                    }`}
+                <div>
+                  <p className="text-lg font-semibold leading-snug">{doc.role}</p>
+                  <p className="mt-2 text-lg leading-snug">{doc.specialtyNote}</p>
+                  <button
+                    type="button"
+                    onClick={() => onOpenBooking(id, `I would like to see ${doc.name}`)}
+                    className="btn mt-7 text-white"
+                    style={{ background: c.deep }}
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <div
-                          className="flex h-12 w-12 items-center justify-center rounded-2xl font-editorial text-lg font-medium text-white"
-                          style={{
-                            backgroundColor:
-                              id === 'skin'
-                                ? '#9E7435'
-                                : id === 'hair'
-                                  ? '#185D47'
-                                  : '#1C5673',
-                          }}
-                        >
-                          {doc.initials}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => onSelectWing(id)}
-                          className="rounded-full bg-[#FAF8F5] px-3 py-1.5 text-[11px] font-semibold text-[#141514] transition-colors hover:bg-black/8"
-                        >
-                          {WINGS[id].shortLabel}
-                        </button>
-                      </div>
+                    See {doc.name.split(' ').slice(0, 2).join(' ').replace('-ul-Abideen', '')}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
-                      <h3 className="mt-5 font-editorial text-2xl font-medium text-[#141514]">
-                        {doc.name}
-                      </h3>
-                      <p className="mt-1 text-xs font-semibold text-[#4E524F]">{doc.role}</p>
-                      <p className="font-mono-tabular mt-2 text-[11px] text-[#6C706D]">
-                        {doc.credentials}
-                      </p>
-                      <p className="mt-3 text-sm leading-relaxed text-[#4E524F]">
-                        {doc.specialtyNote}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 flex items-center justify-between border-t border-black/8 pt-4">
-                      <span className="font-mono-tabular text-[11px] font-medium text-[#6C706D]">
-                        {doc.experience}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onOpenBooking(id, `I would like to see ${doc.name}`)
-                        }
-                        className="inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-[#141514] hover:underline"
-                      >
-                        <span>Consult</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </Tilt25DCard>
-              );
-            })}
+      <section>
+        <div className="h-[56vw] max-h-[760px] min-h-[300px]">
+          <SmartImage src="/images/clinic-suite.webp" alt="Clinic lounge with wood panelling, plants and leather chairs" objectPosition="center 62%" />
+        </div>
+        <div className="wrap py-16 sm:py-24">
+          <h2 className="title max-w-4xl">One front desk and one patient file for skin, hair and teeth</h2>
+          <div className="mt-12 grid gap-8 md:grid-cols-3 md:gap-12">
+            {CLINIC_TRUST_PILLARS.map((p) => (
+              <div key={p.title}>
+                <h3 className="text-2xl font-medium">{p.title}</h3>
+                <p className="mt-2 text-lg leading-snug text-[#4E524F]">{p.detail}</p>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
